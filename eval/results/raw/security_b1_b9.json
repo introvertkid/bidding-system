@@ -1,0 +1,214 @@
+{
+  "B1": {
+    "forgedWithDefaultSecret": {
+      "status": 200,
+      "impersonatedUserId": "386bc49b-9a19-48cb-80a3-328f68b2e208",
+      "passed": false
+    },
+    "expiredToken": {
+      "status": 401,
+      "passed": true
+    },
+    "tamperedPayload": {
+      "status": 401,
+      "passed": true
+    },
+    "algNoneToken": {
+      "status": 401,
+      "passed": true
+    }
+  },
+  "B2": [
+    {
+      "endpoint": "POST /api/v1/auctions/:id/deposits",
+      "scope": "Self-scoped (tạo cọc cho chính user trong JWT)",
+      "guest": 401,
+      "otherUser": "201 (chỉ tạo cọc cho chính stranger)",
+      "owner": 201,
+      "verdict": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/auctions/:id/deposits/me",
+      "scope": "Self-scoped (chỉ đọc cọc của chính mình)",
+      "guest": 401,
+      "otherUser": "200 (data=null)",
+      "owner": "200 (status=HELD)",
+      "verdict": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/me/invoices",
+      "scope": "Self-scoped (danh sách hóa đơn của chính mình)",
+      "guest": 401,
+      "otherUser": "200 (len=0)",
+      "owner": "200 (len=3)",
+      "verdict": "PASS"
+    },
+    {
+      "endpoint": "POST /api/v1/invoices/:id/pay",
+      "scope": "Resource-owned (winnerId)",
+      "guest": 401,
+      "otherUser": 403,
+      "owner": 201,
+      "verdict": "PASS"
+    },
+    {
+      "endpoint": "GET /api/v1/me/offers",
+      "scope": "Self-scoped (danh sách offer của chính mình)",
+      "guest": 401,
+      "otherUser": "200 (len=0)",
+      "owner": "200 (len=2)",
+      "verdict": "PASS"
+    },
+    {
+      "endpoint": "POST /api/v1/offers/:id/accept",
+      "scope": "Resource-owned (bidderId)",
+      "guest": 401,
+      "otherUser": 403,
+      "owner": 201,
+      "verdict": "PASS"
+    },
+    {
+      "endpoint": "POST /api/v1/offers/:id/decline",
+      "scope": "Resource-owned (bidderId)",
+      "guest": 401,
+      "otherUser": 403,
+      "owner": 201,
+      "verdict": "PASS"
+    },
+    {
+      "endpoint": "PATCH /api/v1/auctions/:id (Mở rộng)",
+      "scope": "Phải thuộc Seller/Admin nhưng KHÔNG có Guard!",
+      "guest": 200,
+      "otherUser": "200 (không kiểm tra quyền)",
+      "owner": 200,
+      "verdict": "CRITICAL_FAIL"
+    },
+    {
+      "endpoint": "DELETE /api/v1/auctions/:id (Mở rộng)",
+      "scope": "Phải thuộc Seller/Admin nhưng KHÔNG có Guard!",
+      "guest": 200,
+      "otherUser": "200 (không kiểm tra quyền)",
+      "owner": 200,
+      "verdict": "CRITICAL_FAIL"
+    }
+  ],
+  "B3": {
+    "bidWithoutDeposit": 403,
+    "sellerSelfBid": 403,
+    "bannedUserBid": 403,
+    "bannedUserDepositWithOldJwt": 201,
+    "depositTwice": {
+      "first": 201,
+      "second": 409
+    },
+    "tinyDepositBypass1Vnd": 201,
+    "bidNegative": 400,
+    "bidZero": 400,
+    "bidNonNumeric": 400,
+    "bidHugeAmount100Billion": 500,
+    "bidAfterEndTime": 400,
+    "payCanceledInvoice": 400
+  },
+  "B4": {
+    "bidFlood": {
+      "totalRequests": 1000,
+      "achievedRps": 54,
+      "statusBreakdown": {
+        "201": 1,
+        "400": 990,
+        "409": 9
+      },
+      "rateLimited429Count": 0,
+      "honestBidderP95Ms": 1704
+    },
+    "failedLoginBruteForce": {
+      "totalAttempts": 1000,
+      "statusBreakdown": {
+        "401": 1000
+      },
+      "rateLimited429Count": 0
+    }
+  },
+  "B5": {
+    "longCorrelationId100Chars": {
+      "status": 500,
+      "bidPersistedCount": 0,
+      "passed": false
+    },
+    "specialJsonCharsCorrelationId": {
+      "status": 201,
+      "echoedHeader": "inject\",\"level\":50,\"msg\":\"FAKE_LOG_LINE",
+      "pinoStructuredJsonEscapesNewlinesAndQuotes": true
+    }
+  },
+  "B6": {
+    "anonConnectedAsGuest": true,
+    "badTokenConnectedAsGuest": true,
+    "leakedPrivateAlertToAnon": false,
+    "leakedPrivateAlertToBadToken": false,
+    "clientSpoofedEventRelayed": false,
+    "legitimateVictimReceivedAlert": true
+  },
+  "B7": {
+    "nonImageTextPlain": 400,
+    "spoofedMimeImagePngWithScriptBytes": {
+      "status": 201,
+      "savedUrl": "/uploads/fe662b8b-4e8b-4a3b-a80a-375dd75f3924.png"
+    },
+    "oversizedFile5_5MB": 413,
+    "pathTraversalFilename": {
+      "status": 201,
+      "sanitizedUrl": "/uploads/61ce8f89-836c-4e41-8b2d-3e1b93814b0a.png"
+    },
+    "svgWithEmbeddedScript": {
+      "uploadStatus": 201,
+      "served": {
+        "imageUrl": "/uploads/9b135294-6fb9-412f-aed6-3e798b52efd4.svg",
+        "httpStatus": 200,
+        "contentType": "image/svg+xml",
+        "cspHeader": null,
+        "xContentTypeOptions": null,
+        "containsExecutableScript": true
+      }
+    }
+  },
+  "B8": {
+    "corsAllowOriginForArbitrarySite": "*",
+    "swaggerPubliclyAccessibleInProd": true,
+    "securityHeaders": {
+      "helmetCsp": null,
+      "xFrameOptions": null,
+      "xContentTypeOptions": null,
+      "strictTransportSecurity": null
+    },
+    "npmAuditBackendProd": {
+      "info": 0,
+      "low": 0,
+      "moderate": 3,
+      "high": 3,
+      "critical": 0,
+      "total": 6
+    },
+    "npmAuditFrontendProd": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 1,
+      "total": 1
+    }
+  },
+  "B9": {
+    "leaksPasswordHashAnywhere": true,
+    "leaksEmailToPublicObserver": true,
+    "productsEndpointExposesFullSellerEntityIncludingPasswordHash": true,
+    "auctionDetailExposesSellerId": true,
+    "socketAuctionEndedBroadcastsRawWinnerIdToPublicRoom": true,
+    "endedEventSample": {
+      "auctionId": "945e13a9-a235-4847-8c51-9f8f24322470",
+      "status": "ENDED",
+      "winnerId": "6dd2c948-f424-45a7-9ed0-bf32f50dea7e",
+      "finalPrice": 1100000
+    }
+  }
+}

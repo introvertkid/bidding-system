@@ -1,0 +1,68 @@
+[
+  {
+    "mode": "G5e",
+    "auctions": 100,
+    "invoicesCreated": 100,
+    "minLatencyMs": 3396,
+    "medianLatencyMs": 4192,
+    "p95LatencyMs": 4752,
+    "maxLatencyMs": 4814,
+    "batchProcessingSpanMs": 1418,
+    "idleTotalDbTxPerSec": 6.87,
+    "estimatedSagaCronQueriesPerSec": 0.6,
+    "i6": {
+      "totalViolations": 0,
+      "breakdown": {
+        "I6.1_expired_or_settlement_mismatch": 0,
+        "I6.2_duplicate_pending_or_paid_invoices": 0,
+        "I6.3_duplicate_or_conflicting_pending_offers": 0,
+        "I6.4_paid_invoice_with_forfeited_deposit": 0,
+        "I6.5_loser_or_settled_deposit_still_held": 0
+      }
+    }
+  },
+  {
+    "mode": "G5e",
+    "auctions": 100,
+    "invoicesCreated": 100,
+    "minLatencyMs": 3647,
+    "medianLatencyMs": 4346,
+    "p95LatencyMs": 4917,
+    "maxLatencyMs": 4976,
+    "batchProcessingSpanMs": 1330,
+    "idleTotalDbTxPerSec": 6.93,
+    "estimatedSagaCronQueriesPerSec": 0.6,
+    "i6": {
+      "totalViolations": 0,
+      "breakdown": {
+        "I6.1_expired_or_settlement_mismatch": 0,
+        "I6.2_duplicate_pending_or_paid_invoices": 0,
+        "I6.3_duplicate_or_conflicting_pending_offers": 0,
+        "I6.4_paid_invoice_with_forfeited_deposit": 0,
+        "I6.5_loser_or_settled_deposit_still_held": 0
+      }
+    }
+  },
+  {
+    "mode": "G5e",
+    "auctions": 100,
+    "invoicesCreated": 100,
+    "minLatencyMs": 3902,
+    "medianLatencyMs": 4481,
+    "p95LatencyMs": 4979,
+    "maxLatencyMs": 5034,
+    "batchProcessingSpanMs": 1132,
+    "idleTotalDbTxPerSec": 7.13,
+    "estimatedSagaCronQueriesPerSec": 0.6,
+    "i6": {
+      "totalViolations": 0,
+      "breakdown": {
+        "I6.1_expired_or_settlement_mismatch": 0,
+        "I6.2_duplicate_pending_or_paid_invoices": 0,
+        "I6.3_duplicate_or_conflicting_pending_offers": 0,
+        "I6.4_paid_invoice_with_forfeited_deposit": 0,
+        "I6.5_loser_or_settled_deposit_still_held": 0
+      }
+    }
+  }
+]

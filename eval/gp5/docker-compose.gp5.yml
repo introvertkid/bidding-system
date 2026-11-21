@@ -1,0 +1,108 @@
+# Môi trường đo cô lập cho GP5 (Saga) & Bảo mật (B1–B9) - MINH TRUONG
+# Build target `prod`, giới hạn CPU/RAM cố định theo mục 2.1 docs/evaluation_plan.md.
+# Dùng cổng riêng (3100/3101, 5435, 6380) để không đụng môi trường dev đang chạy.
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    restart: always
+    cpus: 1.0
+    mem_limit: 512m
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: bidding_db
+      TZ: UTC
+    ports:
+      - "127.0.0.1:15435:5432"
+    volumes:
+      - gp5_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d bidding_db"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    cpus: 0.5
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  backend:
+    build:
+      context: ../../backend
+      target: prod
+    restart: always
+    cpus: 1.0
+    mem_limit: 512m
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: admin
+      DB_PASSWORD: password123
+      DB_DATABASE: bidding_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      PORT: 3000
+      SEED_DEMO_DATA: "false"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      INVOICE_DUE_MS: ${INVOICE_DUE_MS:-10000}
+      OFFER_TTL_MS: ${OFFER_TTL_MS:-5000}
+      SETTLEMENT_POLL_MS: ${SETTLEMENT_POLL_MS:-5000}
+      CRASH_POINT: ${CRASH_POINT:-}
+      CRASH_FLUSH_MS: ${CRASH_FLUSH_MS:-25}
+    ports:
+      - "127.0.0.1:13100:3000"
+    tmpfs:
+      - /app/uploads:uid=1000,gid=1000,mode=0755
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/v1/auctions"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+
+  backend-replica:
+    profiles: ["multi"]
+    build:
+      context: ../../backend
+      target: prod
+    restart: always
+    cpus: 1.0
+    mem_limit: 512m
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: admin
+      DB_PASSWORD: password123
+      DB_DATABASE: bidding_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      PORT: 3000
+      SEED_DEMO_DATA: "false"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      INVOICE_DUE_MS: ${INVOICE_DUE_MS:-10000}
+      OFFER_TTL_MS: ${OFFER_TTL_MS:-5000}
+      SETTLEMENT_POLL_MS: ${SETTLEMENT_POLL_MS:-5000}
+    ports:
+      - "127.0.0.1:13101:3000"
+    tmpfs:
+      - /app/uploads:uid=1000,gid=1000,mode=0755
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  gp5_pg_data:

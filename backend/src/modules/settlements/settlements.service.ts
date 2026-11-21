@@ -4,9 +4,16 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  OnModuleDestroy,
+  OnModuleInit,
+  Optional,
 } from '@nestjs/common';
-import { Interval } from '@nestjs/schedule';
+import { ConfigService } from '@nestjs/config';
+import { SchedulerRegistry } from '@nestjs/schedule';
 import { InjectRepository } from '@nestjs/typeorm';
+import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   DataSource,
   EntityManager,
@@ -23,12 +30,23 @@ import { AccountStatus, User } from '../users/entities/user.entity';
 import { Offer, OfferStatus } from './entities/offer.entity';
 import { Settlement, SettlementStatus } from './entities/settlement.entity';
 
+const DEFAULT_INVOICE_DUE_MS = 3 * 24 * 60 * 60 * 1000;
+const DEFAULT_OFFER_TTL_MS = 24 * 60 * 60 * 1000;
+const DEFAULT_SETTLEMENT_POLL_MS = 5000;
+const SAGA_BEFORE_COMMIT_CRASH = 'saga_before_commit';
+const INTERVAL_NAMES = [
+  'settlement:closeExpiredAuctions',
+  'settlement:handleOverdueInvoices',
+  'settlement:handleExpiredOffers',
+] as const;
+
 @Injectable()
-export class SettlementsService {
+export class SettlementsService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(SettlementsService.name);
   private isClosingAuctions = false;
   private isProcessingOverdue = false;
   private isProcessingExpiredOffers = false;
+  private readonly fallbackTimers: NodeJS.Timeout[] = [];
 
   constructor(
     @InjectRepository(Settlement)
@@ -42,7 +60,130 @@ export class SettlementsService {
     private readonly depositsService: DepositsService,
     private readonly auctionGateway: AuctionGateway,
     private readonly dataSource: DataSource,
+    @Optional()
+    private readonly configService?: ConfigService,
+    @Optional()
+    private readonly schedulerRegistry?: SchedulerRegistry,
   ) {}
+
+  onModuleInit(): void {
+    const pollMs = this.getSettlementPollMs();
+    if (pollMs <= 0) {
+      this.logger.warn(
+        `SETTLEMENT_POLL_MS=${pollMs}: tắt quét định kỳ Saga để phục vụ kiểm thử thủ công`,
+      );
+      return;
+    }
+
+    this.registerPollInterval(INTERVAL_NAMES[0], pollMs, () => {
+      void this.closeExpiredAuctions();
+    });
+    this.registerPollInterval(INTERVAL_NAMES[1], pollMs, () => {
+      void this.handleOverdueInvoices();
+    });
+    this.registerPollInterval(INTERVAL_NAMES[2], pollMs, () => {
+      void this.handleExpiredOffers();
+    });
+  }
+
+  onModuleDestroy(): void {
+    for (const name of INTERVAL_NAMES) {
+      if (this.schedulerRegistry?.doesExist('interval', name)) {
+        this.schedulerRegistry.deleteInterval(name);
+      }
+    }
+    while (this.fallbackTimers.length > 0) {
+      const timer = this.fallbackTimers.pop();
+      if (timer) clearInterval(timer);
+    }
+  }
+
+  private registerPollInterval(
+    name: string,
+    pollMs: number,
+    callback: () => void,
+  ): void {
+    if (this.schedulerRegistry?.doesExist('interval', name)) {
+      this.schedulerRegistry.deleteInterval(name);
+    }
+    const timer = setInterval(callback, pollMs);
+    if (this.schedulerRegistry) {
+      this.schedulerRegistry.addInterval(name, timer);
+    } else {
+      this.fallbackTimers.push(timer);
+    }
+  }
+
+  private getPositiveMsConfig(key: string, fallback: number): number {
+    const raw = this.configService?.get<string | number>(key) ?? process.env[key];
+    if (raw === undefined || raw === '') return fallback;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+  }
+
+  private getSettlementPollMs(): number {
+    const raw =
+      this.configService?.get<string | number>('SETTLEMENT_POLL_MS') ??
+      process.env.SETTLEMENT_POLL_MS;
+    if (raw === undefined || raw === '') return DEFAULT_SETTLEMENT_POLL_MS;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed >= 0
+      ? parsed
+      : DEFAULT_SETTLEMENT_POLL_MS;
+  }
+
+  private getInvoiceDueMs(): number {
+    return this.getPositiveMsConfig('INVOICE_DUE_MS', DEFAULT_INVOICE_DUE_MS);
+  }
+
+  private getOfferTtlMs(): number {
+    return this.getPositiveMsConfig('OFFER_TTL_MS', DEFAULT_OFFER_TTL_MS);
+  }
+
+  /**
+   * Phục vụ kịch bản G5c (docs/evaluation_plan.md):
+   * Khi CRASH_POINT=saga_before_commit, thoát tiến trình ngay sau khi đã phát
+   * thông báo realtime qua Socket.IO nhưng trước khi transaction PostgreSQL commit.
+   * Ghi dấu stepKey vào tệp tạm để khi container tự khởi động lại (restart: always),
+   * lần chạy phục hồi kế tiếp của cùng bước không lặp vô hạn mà commit được DB.
+   */
+  private async maybeCrashBeforeCommit(stepKey: string): Promise<void> {
+    const crashPoint =
+      this.configService?.get<string>('CRASH_POINT') ?? process.env.CRASH_POINT;
+    if (crashPoint !== SAGA_BEFORE_COMMIT_CRASH) return;
+
+    const crashAlways =
+      (this.configService?.get<string>('CRASH_ALWAYS') ??
+        process.env.CRASH_ALWAYS) === 'true';
+    const seenFile =
+      this.configService?.get<string>('CRASH_SEEN_FILE') ??
+      process.env.CRASH_SEEN_FILE ??
+      join(tmpdir(), 'bidding-saga-before-commit.seen');
+
+    if (!crashAlways && existsSync(seenFile)) {
+      const seen = new Set(
+        readFileSync(seenFile, 'utf8')
+          .split('\n')
+          .map((line) => line.trim())
+          .filter(Boolean),
+      );
+      if (seen.has(stepKey)) {
+        return;
+      }
+    }
+
+    if (!crashAlways) {
+      appendFileSync(seenFile, `${stepKey}\n`, { encoding: 'utf8', flag: 'a' });
+    }
+
+    const flushMs = this.getPositiveMsConfig('CRASH_FLUSH_MS', 25);
+    await new Promise((resolve) => setTimeout(resolve, flushMs));
+
+    this.logger.error(
+      `[EVAL CRASH_POINT=saga_before_commit] Thoát tiến trình trước khi commit tại bước ${stepKey}`,
+    );
+    process.exit(1);
+  }
 
   /**
    * CRON 1: Đóng phiên đấu giá khi hết thời gian (end_time < now)
@@ -50,7 +191,6 @@ export class SettlementsService {
    * - Có người thắng: ENDED + tạo Invoice + lưu Settlement + hoàn cọc người thua
    * - Không ai bid: FAILED + hoàn cọc (nếu có ai cọc mà không bid)
    */
-  @Interval(5000)
   async closeExpiredAuctions(): Promise<void> {
     if (this.isClosingAuctions) return;
     this.isClosingAuctions = true;
@@ -110,8 +250,8 @@ export class SettlementsService {
           order: { amount: 'DESC' },
         });
 
-        // 2. Tạo hóa đơn cho người trúng đấu giá (thời hạn thanh toán 3 ngày)
-        const dueDate = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+        // 2. Tạo hóa đơn cho người trúng đấu giá (thời hạn mặc định 3 ngày, cấu hình được qua INVOICE_DUE_MS)
+        const dueDate = new Date(Date.now() + this.getInvoiceDueMs());
         let invoice = await manager.findOne(Invoice, {
           where: {
             auctionId: auction.id,
@@ -182,6 +322,7 @@ export class SettlementsService {
         this.logger.log(
           `Phiên ${auction.id} đã ENDED thành công, người thắng: ${auction.highestBidderId}, tạo hóa đơn: ${invoice.id}`,
         );
+        await this.maybeCrashBeforeCommit(`settle:${auction.id}`);
       } else {
         // Không ai tham gia bid -> FAILED
         await manager.update(
@@ -225,6 +366,7 @@ export class SettlementsService {
         this.logger.log(
           `Phiên ${auction.id} kết thúc FAILED do không có lượt đặt giá nào.`,
         );
+        await this.maybeCrashBeforeCommit(`settle:${auction.id}`);
       }
     });
   }
@@ -238,7 +380,6 @@ export class SettlementsService {
    * 4. Tìm Á quân (Runner-up) hợp lệ gửi offer
    * 5. Nếu không còn ai -> Chuyển phiên sang FAILED
    */
-  @Interval(5000)
   async handleOverdueInvoices(): Promise<void> {
     if (this.isProcessingOverdue) return;
     this.isProcessingOverdue = true;
@@ -322,7 +463,6 @@ export class SettlementsService {
   /**
    * CRON 3: Xử lý quá hạn lời mời mua cho Runner-up
    */
-  @Interval(5000)
   async handleExpiredOffers(): Promise<void> {
     if (this.isProcessingExpiredOffers) return;
     this.isProcessingExpiredOffers = true;
@@ -420,8 +560,8 @@ export class SettlementsService {
     }
 
     if (nextRunnerUpBid) {
-      // Tạo Offer cho runner-up (thời hạn phản hồi 24 giờ)
-      const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      // Tạo Offer cho runner-up (thời hạn mặc định 24 giờ, cấu hình được qua OFFER_TTL_MS)
+      const expiresAt = new Date(Date.now() + this.getOfferTtlMs());
       const offer = manager.create(Offer, {
         settlementId: settlement.id,
         auctionId,
@@ -450,6 +590,9 @@ export class SettlementsService {
       this.logger.log(
         `Đã gửi lời mời mua (Offer ${savedOffer.id}) cho runner-up ${nextRunnerUpBid.bidderId} với giá ${savedOffer.offeredPrice}`,
       );
+      await this.maybeCrashBeforeCommit(
+        `runner_up:${auctionId}:${nextRunnerUpBid.id}`,
+      );
 
       return savedOffer;
     } else {
@@ -473,6 +616,7 @@ export class SettlementsService {
       this.logger.warn(
         `Phiên ${auctionId} không còn runner-up nào hợp lệ -> chuyển FAILED`,
       );
+      await this.maybeCrashBeforeCommit(`failed:${auctionId}`);
       return null;
     }
   }
@@ -552,8 +696,8 @@ export class SettlementsService {
         },
       );
 
-      // 4. Tạo hóa đơn mới cho người chấp nhận (thời hạn 3 ngày)
-      const dueDate = new Date(Date.now() + 3 * 24 * 60 * 60 * 1000);
+      // 4. Tạo hóa đơn mới cho người chấp nhận (thời hạn mặc định 3 ngày, cấu hình được qua INVOICE_DUE_MS)
+      const dueDate = new Date(Date.now() + this.getInvoiceDueMs());
       const invoice = manager.create(Invoice, {
         auctionId: offer.auctionId,
         winnerId: offer.bidderId,
@@ -574,6 +718,7 @@ export class SettlementsService {
       this.logger.log(
         `User ${userId} đã chấp nhận offer ${offerId} tại auction ${offer.auctionId}, tạo invoice ${savedInvoice.id}`,
       );
+      await this.maybeCrashBeforeCommit(`accept_offer:${offer.id}`);
 
       return {
         offer,

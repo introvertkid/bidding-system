@@ -1,0 +1,188 @@
+[
+  {
+    "pair1": {
+      "total": 100,
+      "bid201Count": 2,
+      "bid400Or409Count": 98,
+      "bid201ButClosedPrematurely": 0,
+      "i6": {
+        "totalViolations": 53,
+        "breakdown": {
+          "I6.1_expired_or_settlement_mismatch": 53,
+          "I6.2_duplicate_pending_or_paid_invoices": 0,
+          "I6.3_duplicate_or_conflicting_pending_offers": 0,
+          "I6.4_paid_invoice_with_forfeited_deposit": 0,
+          "I6.5_loser_or_settled_deposit_still_held": 0
+        }
+      }
+    },
+    "pair2": {
+      "total": 100,
+      "pay200or201": 1,
+      "pay400": 99,
+      "i6": {
+        "totalViolations": 0,
+        "breakdown": {
+          "I6.1_expired_or_settlement_mismatch": 0,
+          "I6.2_duplicate_pending_or_paid_invoices": 0,
+          "I6.3_duplicate_or_conflicting_pending_offers": 0,
+          "I6.4_paid_invoice_with_forfeited_deposit": 0,
+          "I6.5_loser_or_settled_deposit_still_held": 0
+        }
+      }
+    },
+    "pair3": {
+      "total": 100,
+      "bothAccepted2xx": 100,
+      "i6": {
+        "totalViolations": 100,
+        "breakdown": {
+          "I6.1_expired_or_settlement_mismatch": 0,
+          "I6.2_duplicate_pending_or_paid_invoices": 100,
+          "I6.3_duplicate_or_conflicting_pending_offers": 0,
+          "I6.4_paid_invoice_with_forfeited_deposit": 0,
+          "I6.5_loser_or_settled_deposit_still_held": 0
+        }
+      }
+    },
+    "pair4": {
+      "total": 100,
+      "accept2xx": 2,
+      "accept400": 98,
+      "i6": {
+        "totalViolations": 0,
+        "breakdown": {
+          "I6.1_expired_or_settlement_mismatch": 0,
+          "I6.2_duplicate_pending_or_paid_invoices": 0,
+          "I6.3_duplicate_or_conflicting_pending_offers": 0,
+          "I6.4_paid_invoice_with_forfeited_deposit": 0,
+          "I6.5_loser_or_settled_deposit_still_held": 0
+        }
+      }
+    }
+  },
+  {
+    "pair1": {
+      "total": 100,
+      "bid201Count": 1,
+      "bid400Or409Count": 99,
+      "bid201ButClosedPrematurely": 0,
+      "i6": {
+        "totalViolations": 40,
+        "breakdown": {
+          "I6.1_expired_or_settlement_mismatch": 40,
+          "I6.2_duplicate_pending_or_paid_invoices": 0,
+          "I6.3_duplicate_or_conflicting_pending_offers": 0,
+          "I6.4_paid_invoice_with_forfeited_deposit": 0,
+          "I6.5_loser_or_settled_deposit_still_held": 0
+        }
+      }
+    },
+    "pair2": {
+      "total": 100,
+      "pay200or201": 9,
+      "pay400": 91,
+      "i6": {
+        "totalViolations": 0,
+        "breakdown": {
+          "I6.1_expired_or_settlement_mismatch": 0,
+          "I6.2_duplicate_pending_or_paid_invoices": 0,
+          "I6.3_duplicate_or_conflicting_pending_offers": 0,
+          "I6.4_paid_invoice_with_forfeited_deposit": 0,
+          "I6.5_loser_or_settled_deposit_still_held": 0
+        }
+      }
+    },
+    "pair3": {
+      "total": 100,
+      "bothAccepted2xx": 100,
+      "i6": {
+        "totalViolations": 100,
+        "breakdown": {
+          "I6.1_expired_or_settlement_mismatch": 0,
+          "I6.2_duplicate_pending_or_paid_invoices": 100,
+          "I6.3_duplicate_or_conflicting_pending_offers": 0,
+          "I6.4_paid_invoice_with_forfeited_deposit": 0,
+          "I6.5_loser_or_settled_deposit_still_held": 0
+        }
+      }
+    },
+    "pair4": {
+      "total": 100,
+      "accept2xx": 0,
+      "accept400": 100,
+      "i6": {
+        "totalViolations": 0,
+        "breakdown": {
+          "I6.1_expired_or_settlement_mismatch": 0,
+          "I6.2_duplicate_pending_or_paid_invoices": 0,
+          "I6.3_duplicate_or_conflicting_pending_offers": 0,
+          "I6.4_paid_invoice_with_forfeited_deposit": 0,
+          "I6.5_loser_or_settled_deposit_still_held": 0
+        }
+      }
+    }
+  },
+  {
+    "pair1": {
+      "total": 100,
+      "bid201Count": 1,
+      "bid400Or409Count": 99,
+      "bid201ButClosedPrematurely": 1,
+      "i6": {
+        "totalViolations": 37,
+        "breakdown": {
+          "I6.1_expired_or_settlement_mismatch": 37,
+          "I6.2_duplicate_pending_or_paid_invoices": 0,
+          "I6.3_duplicate_or_conflicting_pending_offers": 0,
+          "I6.4_paid_invoice_with_forfeited_deposit": 0,
+          "I6.5_loser_or_settled_deposit_still_held": 0
+        }
+      }
+    },
+    "pair2": {
+      "total": 100,
+      "pay200or201": 1,
+      "pay400": 99,
+      "i6": {
+        "totalViolations": 0,
+        "breakdown": {
+          "I6.1_expired_or_settlement_mismatch": 0,
+          "I6.2_duplicate_pending_or_paid_invoices": 0,
+          "I6.3_duplicate_or_conflicting_pending_offers": 0,
+          "I6.4_paid_invoice_with_forfeited_deposit": 0,
+          "I6.5_loser_or_settled_deposit_still_held": 0
+        }
+      }
+    },
+    "pair3": {
+      "total": 100,
+      "bothAccepted2xx": 100,
+      "i6": {
+        "totalViolations": 100,
+        "breakdown": {
+          "I6.1_expired_or_settlement_mismatch": 0,
+          "I6.2_duplicate_pending_or_paid_invoices": 100,
+          "I6.3_duplicate_or_conflicting_pending_offers": 0,
+          "I6.4_paid_invoice_with_forfeited_deposit": 0,
+          "I6.5_loser_or_settled_deposit_still_held": 0
+        }
+      }
+    },
+    "pair4": {
+      "total": 100,
+      "accept2xx": 2,
+      "accept400": 98,
+      "i6": {
+        "totalViolations": 0,
+        "breakdown": {
+          "I6.1_expired_or_settlement_mismatch": 0,
+          "I6.2_duplicate_pending_or_paid_invoices": 0,
+          "I6.3_duplicate_or_conflicting_pending_offers": 0,
+          "I6.4_paid_invoice_with_forfeited_deposit": 0,
+          "I6.5_loser_or_settled_deposit_still_held": 0
+        }
+      }
+    }
+  }
+]

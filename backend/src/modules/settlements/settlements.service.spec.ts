@@ -870,4 +870,163 @@ describe('SettlementsService', () => {
       expect(result.message).toContain('Đã từ chối lời mời mua thành công');
     });
   });
+
+  describe('evaluation configuration flags (docs/evaluation_plan.md)', () => {
+    const originalEnv = { ...process.env };
+
+    afterEach(() => {
+      service.onModuleDestroy();
+      process.env = { ...originalEnv };
+      jest.restoreAllMocks();
+    });
+
+    it('applies INVOICE_DUE_MS when creating invoice on settleExpiredAuction', async () => {
+      process.env.INVOICE_DUE_MS = '10000';
+      const now = Date.now();
+      jest.spyOn(Date, 'now').mockReturnValue(now);
+
+      const mockManager = {
+        update: jest.fn().mockResolvedValue({ affected: 1 }),
+        findOne: jest.fn().mockResolvedValue(null),
+        create: jest.fn().mockImplementation((_cls, d) => ({ id: 'inv-eval', ...d })),
+        save: jest.fn().mockImplementation((_cls, d) => Promise.resolve(d)),
+        createQueryBuilder: jest.fn().mockReturnValue({
+          update: jest.fn().mockReturnThis(),
+          set: jest.fn().mockReturnThis(),
+          where: jest.fn().mockReturnThis(),
+          andWhere: jest.fn().mockReturnThis(),
+          execute: jest.fn().mockResolvedValue({ affected: 0 }),
+        }),
+      };
+      dataSource.transaction.mockImplementation(async (cb) => cb(mockManager));
+
+      await service.settleExpiredAuction({
+        id: 'auc-eval-due',
+        highestBidderId: 'winner-1',
+        currentPrice: 1_000_000,
+      } as Auction);
+
+      expect(mockManager.create).toHaveBeenCalledWith(
+        Invoice,
+        expect.objectContaining({
+          dueDate: new Date(now + 10_000),
+        }),
+      );
+    });
+
+    it('applies OFFER_TTL_MS when inviting runner-up', async () => {
+      process.env.OFFER_TTL_MS = '5000';
+      const now = Date.now();
+      jest.spyOn(Date, 'now').mockReturnValue(now);
+
+      const mockManager = {
+        findOne: jest
+          .fn()
+          .mockResolvedValue({ id: 'set-1', auctionId: 'auc-1', winnerId: 'winner-1' }),
+        find: jest.fn().mockImplementation((entityClass) => {
+          if (entityClass === Offer) return Promise.resolve([]);
+          if (entityClass === Bid) {
+            return Promise.resolve([
+              {
+                id: 'bid-runner',
+                bidderId: 'runner-1',
+                amount: 900_000,
+                bidder: { accountStatus: AccountStatus.ACTIVE },
+              },
+            ]);
+          }
+          return Promise.resolve([]);
+        }),
+        create: jest.fn().mockImplementation((_cls, d) => ({ id: 'off-eval', ...d })),
+        save: jest.fn().mockImplementation((_cls, d) => Promise.resolve(d)),
+      };
+
+      const savedOffer = await service.findAndInviteNextRunnerUp(
+        mockManager as any,
+        'auc-1',
+        'Laptop',
+      );
+
+      expect(savedOffer?.expiresAt).toEqual(new Date(now + 5_000));
+    });
+
+    it('registers polling timers using SETTLEMENT_POLL_MS and cleans up on destroy', () => {
+      process.env.SETTLEMENT_POLL_MS = '250';
+      const setIntervalSpy = jest.spyOn(global, 'setInterval');
+      const clearIntervalSpy = jest.spyOn(global, 'clearInterval');
+
+      service.onModuleInit();
+      expect(setIntervalSpy).toHaveBeenCalledTimes(3);
+      for (const call of setIntervalSpy.mock.calls) {
+        expect(call[1]).toBe(250);
+      }
+
+      service.onModuleDestroy();
+      expect(clearIntervalSpy).toHaveBeenCalledTimes(3);
+    });
+
+    it('exits process after realtime emit and before commit when CRASH_POINT=saga_before_commit, then succeeds on retry', async () => {
+      const fs = require('node:fs');
+      const path = require('node:path');
+      const os = require('node:os');
+      const seenFile = path.join(
+        os.tmpdir(),
+        `test-saga-crash-${Date.now()}-${Math.random()}.seen`,
+      );
+
+      process.env.CRASH_POINT = 'saga_before_commit';
+      process.env.CRASH_SEEN_FILE = seenFile;
+      process.env.CRASH_FLUSH_MS = '1';
+
+      const exitSpy = jest
+        .spyOn(process, 'exit')
+        .mockImplementation((code?: string | number | null | undefined) => {
+          throw new Error(`PROCESS_EXIT_${code}`);
+        });
+
+      let committed = false;
+      const mockManager = {
+        update: jest.fn().mockResolvedValue({ affected: 1 }),
+        findOne: jest.fn().mockResolvedValue(null),
+        create: jest.fn().mockImplementation((_cls, d) => ({ id: 'inv-crash', ...d })),
+        save: jest.fn().mockImplementation((_cls, d) => Promise.resolve(d)),
+        createQueryBuilder: jest.fn().mockReturnValue({
+          update: jest.fn().mockReturnThis(),
+          set: jest.fn().mockReturnThis(),
+          where: jest.fn().mockReturnThis(),
+          andWhere: jest.fn().mockReturnThis(),
+          execute: jest.fn().mockResolvedValue({ affected: 0 }),
+        }),
+      };
+      dataSource.transaction.mockImplementation(async (cb) => {
+        const res = await cb(mockManager);
+        committed = true;
+        return res;
+      });
+
+      // Lần 1: đã phát socket nhưng thoát trước khi commit
+      await expect(
+        service.settleExpiredAuction({
+          id: 'auc-crash-1',
+          highestBidderId: 'winner-1',
+          currentPrice: 2_000_000,
+        } as Auction),
+      ).rejects.toThrow('PROCESS_EXIT_1');
+
+      expect(auctionGateway.emitAuctionEnded).toHaveBeenCalledTimes(1);
+      expect(auctionGateway.emitInvoiceCreated).toHaveBeenCalledTimes(1);
+      expect(committed).toBe(false);
+      expect(exitSpy).toHaveBeenCalledWith(1);
+
+      // Lần 2 (mô phỏng sau khi container restart): cùng bước không thoát lại, commit thành công
+      await service.settleExpiredAuction({
+        id: 'auc-crash-1',
+        highestBidderId: 'winner-1',
+        currentPrice: 2_000_000,
+      } as Auction);
+
+      expect(committed).toBe(true);
+      if (fs.existsSync(seenFile)) fs.unlinkSync(seenFile);
+    });
+  });
 });
