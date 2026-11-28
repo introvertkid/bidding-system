@@ -1,0 +1,40 @@
+{
+  "g4c_cache_on": {
+    "flags": {
+      "CACHE_ENABLED": "true"
+    },
+    "trials": 500,
+    "neverSeenIn5s": 0,
+    "p50": 188.29079999984242,
+    "p95": 203.7269999999553,
+    "max": 216.64500000001863,
+    "staleOnFirstReadRate": 0.998,
+    "versionRegressions": 0
+  },
+  "g4c_cache_off": {
+    "flags": {
+      "CACHE_ENABLED": "false"
+    },
+    "trials": 100,
+    "neverSeenIn5s": 0,
+    "p50": 4.650499999988824,
+    "p95": 7.7828000001609325,
+    "max": 21.190200000070035,
+    "staleOnFirstReadRate": 0,
+    "versionRegressions": 0
+  },
+  "g4d": {
+    "trials": 20,
+    "dbDetailQueriesPerTrial": {
+      "median": 200,
+      "min": 19,
+      "max": 200
+    },
+    "p95": {
+      "median": 286.3888999999035,
+      "min": 148.11519999988377,
+      "max": 622.2597999998834
+    },
+    "fiveXXTotal": 0
+  }
+}

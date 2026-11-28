@@ -1,0 +1,100 @@
+{
+  "enabled": {
+    "flags": {
+      "IDEMPOTENCY_ENABLED": "true"
+    },
+    "g2a": {
+      "attempts": 200,
+      "firstOk": 200,
+      "retryCodes": {
+        "201": 200
+      },
+      "retry201SameBodyRate": 1,
+      "retryMessages": {},
+      "bidsCreated": 200,
+      "duplicateBids": 0
+    },
+    "g2b": {
+      "trials": 100,
+      "codes": {
+        "201": 100,
+        "409": 895,
+        "201-replay": 5
+      },
+      "fiveXX": 0,
+      "createdPerTrial": {
+        "1": 100
+      }
+    },
+    "g2c": {
+      "trials": 100,
+      "firstCodes": {
+        "201": 100
+      },
+      "secondCodes": {
+        "422": 100
+      },
+      "rate422": 1,
+      "messages": {
+        "Idempotency-Key đã được dùng cho một yêu cầu có nội dung khác": 100
+      }
+    },
+    "invariants": {
+      "I1_more_than_one_valid_bid": 0,
+      "I2_price_or_leader_mismatch": 0,
+      "I4_bid_outbox_mismatch": 0,
+      "I5_outbox_pending": 10,
+      "bid_count": 400
+    }
+  },
+  "disabled": {
+    "flags": {
+      "IDEMPOTENCY_ENABLED": "false"
+    },
+    "g2a": {
+      "attempts": 200,
+      "firstOk": 200,
+      "retryCodes": {
+        "400": 200
+      },
+      "retry201SameBodyRate": 0,
+      "retryMessages": {
+        "Bạn đang là người trả giá cao nhất": 200
+      },
+      "bidsCreated": 200,
+      "duplicateBids": 0
+    },
+    "g2b": {
+      "trials": 100,
+      "codes": {
+        "201": 100,
+        "400": 15,
+        "409": 885
+      },
+      "fiveXX": 0,
+      "createdPerTrial": {
+        "1": 100
+      }
+    },
+    "g2c": {
+      "trials": 100,
+      "firstCodes": {
+        "201": 100
+      },
+      "secondCodes": {
+        "400": 100
+      },
+      "rate422": 0,
+      "messages": {
+        "Bạn đang là người trả giá cao nhất": 100
+      }
+    },
+    "invariants": {
+      "I1_more_than_one_valid_bid": 0,
+      "I2_price_or_leader_mismatch": 0,
+      "I4_bid_outbox_mismatch": 0,
+      "I5_outbox_pending": 2,
+      "bid_count": 400
+    }
+  }
+}

@@ -58,6 +58,18 @@ describe('IdempotencyInterceptor', () => {
   const run = async (context: ExecutionContext, handler: CallHandler) =>
     firstValueFrom(await interceptor.intercept(context, handler));
 
+  it('IDEMPOTENCY_ENABLED=false thì chạy thẳng handler, không chạm Redis', async () => {
+    process.env.IDEMPOTENCY_ENABLED = 'false';
+    try {
+      const handler = handlerReturning('x');
+      await expect(run(createContext({}, {}), handler)).resolves.toBe('x');
+      expect(handler.handle).toHaveBeenCalledTimes(1);
+      expect(redis.set).not.toHaveBeenCalled();
+    } finally {
+      delete process.env.IDEMPOTENCY_ENABLED;
+    }
+  });
+
   it('từ chối 400 khi thiếu header', async () => {
     await expect(
       run(createContext({}, {}), handlerReturning('x')),

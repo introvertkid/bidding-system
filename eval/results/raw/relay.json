@@ -1,0 +1,392 @@
+[
+  {
+    "events": 10000,
+    "relayDoneMs": 22505,
+    "relayEventsPerSec": 444.34570095534326,
+    "batchHoldMsEstimate": 225.05,
+    "workerDoneMs": 24338,
+    "workerEventsPerSec": 410.8801051853069,
+    "timeline": [
+      {
+        "ms": 8,
+        "pending": 10000,
+        "processed": 0
+      },
+      {
+        "ms": 1062,
+        "pending": 9700,
+        "processed": 253
+      },
+      {
+        "ms": 2112,
+        "pending": 9300,
+        "processed": 637
+      },
+      {
+        "ms": 3159,
+        "pending": 8900,
+        "processed": 1030
+      },
+      {
+        "ms": 4210,
+        "pending": 8400,
+        "processed": 1399
+      },
+      {
+        "ms": 5245,
+        "pending": 7900,
+        "processed": 1834
+      },
+      {
+        "ms": 6303,
+        "pending": 7500,
+        "processed": 2162
+      },
+      {
+        "ms": 7330,
+        "pending": 7000,
+        "processed": 2546
+      },
+      {
+        "ms": 8380,
+        "pending": 6700,
+        "processed": 2951
+      },
+      {
+        "ms": 9440,
+        "pending": 6200,
+        "processed": 3351
+      },
+      {
+        "ms": 10500,
+        "pending": 5800,
+        "processed": 3636
+      },
+      {
+        "ms": 11546,
+        "pending": 5400,
+        "processed": 4095
+      },
+      {
+        "ms": 12587,
+        "pending": 4800,
+        "processed": 4568
+      },
+      {
+        "ms": 13644,
+        "pending": 4300,
+        "processed": 5057
+      },
+      {
+        "ms": 14670,
+        "pending": 3800,
+        "processed": 5542
+      },
+      {
+        "ms": 15710,
+        "pending": 3400,
+        "processed": 5927
+      },
+      {
+        "ms": 16746,
+        "pending": 2900,
+        "processed": 6375
+      },
+      {
+        "ms": 17792,
+        "pending": 2400,
+        "processed": 6844
+      },
+      {
+        "ms": 18857,
+        "pending": 1800,
+        "processed": 7336
+      },
+      {
+        "ms": 19908,
+        "pending": 1300,
+        "processed": 7822
+      },
+      {
+        "ms": 20950,
+        "pending": 800,
+        "processed": 8318
+      },
+      {
+        "ms": 21985,
+        "pending": 200,
+        "processed": 8795
+      },
+      {
+        "ms": 23037,
+        "pending": 0,
+        "processed": 9361
+      },
+      {
+        "ms": 24077,
+        "pending": 0,
+        "processed": 9916
+      }
+    ]
+  },
+  {
+    "events": 10000,
+    "relayDoneMs": 21948,
+    "relayEventsPerSec": 455.62238017131403,
+    "batchHoldMsEstimate": 219.48,
+    "workerDoneMs": 24029,
+    "workerEventsPerSec": 416.16380207249574,
+    "timeline": [
+      {
+        "ms": 9,
+        "pending": 10000,
+        "processed": 0
+      },
+      {
+        "ms": 1061,
+        "pending": 9800,
+        "processed": 236
+      },
+      {
+        "ms": 2094,
+        "pending": 9400,
+        "processed": 545
+      },
+      {
+        "ms": 3157,
+        "pending": 8900,
+        "processed": 919
+      },
+      {
+        "ms": 4220,
+        "pending": 8500,
+        "processed": 1318
+      },
+      {
+        "ms": 5263,
+        "pending": 8100,
+        "processed": 1687
+      },
+      {
+        "ms": 6292,
+        "pending": 7600,
+        "processed": 2010
+      },
+      {
+        "ms": 7337,
+        "pending": 7100,
+        "processed": 2430
+      },
+      {
+        "ms": 8374,
+        "pending": 6700,
+        "processed": 2824
+      },
+      {
+        "ms": 9415,
+        "pending": 6200,
+        "processed": 3170
+      },
+      {
+        "ms": 10459,
+        "pending": 5600,
+        "processed": 3609
+      },
+      {
+        "ms": 11507,
+        "pending": 5100,
+        "processed": 4080
+      },
+      {
+        "ms": 12564,
+        "pending": 4600,
+        "processed": 4591
+      },
+      {
+        "ms": 13594,
+        "pending": 4100,
+        "processed": 5077
+      },
+      {
+        "ms": 14645,
+        "pending": 3500,
+        "processed": 5591
+      },
+      {
+        "ms": 15701,
+        "pending": 3100,
+        "processed": 6043
+      },
+      {
+        "ms": 16747,
+        "pending": 2600,
+        "processed": 6476
+      },
+      {
+        "ms": 17775,
+        "pending": 2100,
+        "processed": 6942
+      },
+      {
+        "ms": 18821,
+        "pending": 1500,
+        "processed": 7419
+      },
+      {
+        "ms": 19844,
+        "pending": 1000,
+        "processed": 7901
+      },
+      {
+        "ms": 20901,
+        "pending": 500,
+        "processed": 8407
+      },
+      {
+        "ms": 21948,
+        "pending": 0,
+        "processed": 8907
+      },
+      {
+        "ms": 22978,
+        "pending": 0,
+        "processed": 9492
+      },
+      {
+        "ms": 24029,
+        "pending": 0,
+        "processed": 10000
+      }
+    ]
+  },
+  {
+    "events": 10000,
+    "relayDoneMs": 22502,
+    "relayEventsPerSec": 444.4049417829527,
+    "batchHoldMsEstimate": 225.02,
+    "workerDoneMs": 24567,
+    "workerEventsPerSec": 407.0501078682786,
+    "timeline": [
+      {
+        "ms": 5,
+        "pending": 10000,
+        "processed": 0
+      },
+      {
+        "ms": 1044,
+        "pending": 9800,
+        "processed": 235
+      },
+      {
+        "ms": 2101,
+        "pending": 9300,
+        "processed": 620
+      },
+      {
+        "ms": 3136,
+        "pending": 8900,
+        "processed": 1015
+      },
+      {
+        "ms": 4171,
+        "pending": 8400,
+        "processed": 1383
+      },
+      {
+        "ms": 5212,
+        "pending": 8000,
+        "processed": 1831
+      },
+      {
+        "ms": 6266,
+        "pending": 7600,
+        "processed": 2150
+      },
+      {
+        "ms": 7335,
+        "pending": 7100,
+        "processed": 2575
+      },
+      {
+        "ms": 8372,
+        "pending": 6800,
+        "processed": 2951
+      },
+      {
+        "ms": 9417,
+        "pending": 6400,
+        "processed": 3351
+      },
+      {
+        "ms": 10479,
+        "pending": 5800,
+        "processed": 3781
+      },
+      {
+        "ms": 11546,
+        "pending": 5300,
+        "processed": 4257
+      },
+      {
+        "ms": 12579,
+        "pending": 4800,
+        "processed": 4741
+      },
+      {
+        "ms": 13632,
+        "pending": 4300,
+        "processed": 5225
+      },
+      {
+        "ms": 14697,
+        "pending": 3700,
+        "processed": 5718
+      },
+      {
+        "ms": 15735,
+        "pending": 3300,
+        "processed": 6150
+      },
+      {
+        "ms": 16778,
+        "pending": 2900,
+        "processed": 6576
+      },
+      {
+        "ms": 17825,
+        "pending": 2400,
+        "processed": 7017
+      },
+      {
+        "ms": 18871,
+        "pending": 1900,
+        "processed": 7450
+      },
+      {
+        "ms": 19905,
+        "pending": 1300,
+        "processed": 7844
+      },
+      {
+        "ms": 20940,
+        "pending": 800,
+        "processed": 8307
+      },
+      {
+        "ms": 21974,
+        "pending": 300,
+        "processed": 8748
+      },
+      {
+        "ms": 23012,
+        "pending": 0,
+        "processed": 9226
+      },
+      {
+        "ms": 24037,
+        "pending": 0,
+        "processed": 9755
+      }
+    ]
+  }
+]

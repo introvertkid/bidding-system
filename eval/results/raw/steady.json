@@ -1,0 +1,305 @@
+{
+  "idem_on_outbox": [
+    {
+      "flags": {
+        "IDEMPOTENCY_ENABLED": "true",
+        "EVENT_PUBLISH_MODE": "outbox"
+      },
+      "bid": {
+        "total": 1200,
+        "codes": {
+          "201": 494,
+          "400": 706
+        },
+        "rate409": 0,
+        "rate400": 0.5883333333333334,
+        "serverFailRate": 0,
+        "p50": 11.06150000001071,
+        "p95": 17.45849999994971,
+        "p99": 28.692700000014156,
+        "p95All": 14.158899999980349
+      },
+      "commitToWorker": {
+        "n": 494,
+        "p50": 151.839,
+        "p95": 194.726,
+        "max": 218.791
+      },
+      "loss": {
+        "committed": 617,
+        "distinct_processed": 617,
+        "processed_rows": 617,
+        "lost": 0,
+        "duplicates": 0
+      }
+    },
+    {
+      "flags": {
+        "IDEMPOTENCY_ENABLED": "true",
+        "EVENT_PUBLISH_MODE": "outbox"
+      },
+      "bid": {
+        "total": 1200,
+        "codes": {
+          "201": 486,
+          "400": 714
+        },
+        "rate409": 0,
+        "rate400": 0.595,
+        "serverFailRate": 0,
+        "p50": 10.883399999933317,
+        "p95": 19.51170000003185,
+        "p99": 30.316800000029616,
+        "p95All": 15.740299999946728
+      },
+      "commitToWorker": {
+        "n": 486,
+        "p50": 152.019,
+        "p95": 194.129,
+        "max": 210.986
+      },
+      "loss": {
+        "committed": 627,
+        "distinct_processed": 627,
+        "processed_rows": 627,
+        "lost": 0,
+        "duplicates": 0
+      }
+    },
+    {
+      "flags": {
+        "IDEMPOTENCY_ENABLED": "true",
+        "EVENT_PUBLISH_MODE": "outbox"
+      },
+      "bid": {
+        "total": 1200,
+        "codes": {
+          "201": 486,
+          "400": 714
+        },
+        "rate409": 0,
+        "rate400": 0.595,
+        "serverFailRate": 0,
+        "p50": 10.765000000130385,
+        "p95": 16.280399999814108,
+        "p99": 34.15440000011586,
+        "p95All": 13.96350000007078
+      },
+      "commitToWorker": {
+        "n": 486,
+        "p50": 157.294,
+        "p95": 193.732,
+        "max": 208.08
+      },
+      "loss": {
+        "committed": 613,
+        "distinct_processed": 613,
+        "processed_rows": 613,
+        "lost": 0,
+        "duplicates": 0
+      }
+    }
+  ],
+  "idem_off_outbox": [
+    {
+      "flags": {
+        "IDEMPOTENCY_ENABLED": "false",
+        "EVENT_PUBLISH_MODE": "outbox"
+      },
+      "bid": {
+        "total": 1200,
+        "codes": {
+          "201": 482,
+          "400": 718
+        },
+        "rate409": 0,
+        "rate400": 0.5983333333333334,
+        "serverFailRate": 0,
+        "p50": 10.274900000076741,
+        "p95": 15.82909999997355,
+        "p99": 28.042900000000373,
+        "p95All": 12.820300000021234
+      },
+      "commitToWorker": {
+        "n": 482,
+        "p50": 154.017,
+        "p95": 195.741,
+        "max": 209.648
+      },
+      "loss": {
+        "committed": 604,
+        "distinct_processed": 604,
+        "processed_rows": 604,
+        "lost": 0,
+        "duplicates": 0
+      }
+    },
+    {
+      "flags": {
+        "IDEMPOTENCY_ENABLED": "false",
+        "EVENT_PUBLISH_MODE": "outbox"
+      },
+      "bid": {
+        "total": 1200,
+        "codes": {
+          "201": 491,
+          "400": 709
+        },
+        "rate409": 0,
+        "rate400": 0.5908333333333333,
+        "serverFailRate": 0,
+        "p50": 10.322399999946356,
+        "p95": 15.790600000065751,
+        "p99": 24.864500000025146,
+        "p95All": 14.545299999997951
+      },
+      "commitToWorker": {
+        "n": 491,
+        "p50": 153.987,
+        "p95": 195.338,
+        "max": 212.229
+      },
+      "loss": {
+        "committed": 614,
+        "distinct_processed": 614,
+        "processed_rows": 614,
+        "lost": 0,
+        "duplicates": 0
+      }
+    },
+    {
+      "flags": {
+        "IDEMPOTENCY_ENABLED": "false",
+        "EVENT_PUBLISH_MODE": "outbox"
+      },
+      "bid": {
+        "total": 1200,
+        "codes": {
+          "201": 490,
+          "400": 710
+        },
+        "rate409": 0,
+        "rate400": 0.5916666666666667,
+        "serverFailRate": 0,
+        "p50": 10.313499999931082,
+        "p95": 16.05490000010468,
+        "p99": 27.572799999965355,
+        "p95All": 13.235600000014529
+      },
+      "commitToWorker": {
+        "n": 490,
+        "p50": 153.572,
+        "p95": 193.895,
+        "max": 224.786
+      },
+      "loss": {
+        "committed": 618,
+        "distinct_processed": 618,
+        "processed_rows": 618,
+        "lost": 0,
+        "duplicates": 0
+      }
+    }
+  ],
+  "idem_on_direct": [
+    {
+      "flags": {
+        "IDEMPOTENCY_ENABLED": "true",
+        "EVENT_PUBLISH_MODE": "direct"
+      },
+      "bid": {
+        "total": 1200,
+        "codes": {
+          "201": 1188,
+          "400": 12
+        },
+        "rate409": 0,
+        "rate400": 0.01,
+        "serverFailRate": 0,
+        "p50": 11.0331999999471,
+        "p95": 17.180599999963306,
+        "p99": 25.465499999932945,
+        "p95All": 17.145600000047125
+      },
+      "commitToWorker": {
+        "n": 1188,
+        "p50": 7.792,
+        "p95": 12.827,
+        "max": 38.423
+      },
+      "loss": {
+        "committed": 1485,
+        "distinct_processed": 1485,
+        "processed_rows": 1485,
+        "lost": 0,
+        "duplicates": 0
+      }
+    },
+    {
+      "flags": {
+        "IDEMPOTENCY_ENABLED": "true",
+        "EVENT_PUBLISH_MODE": "direct"
+      },
+      "bid": {
+        "total": 1200,
+        "codes": {
+          "201": 1191,
+          "400": 9
+        },
+        "rate409": 0,
+        "rate400": 0.0075,
+        "serverFailRate": 0,
+        "p50": 10.956599999917671,
+        "p95": 16.585500000044703,
+        "p99": 26.078499999945052,
+        "p95All": 16.54889999993611
+      },
+      "commitToWorker": {
+        "n": 1191,
+        "p50": 7.794,
+        "p95": 12.272,
+        "max": 45.337
+      },
+      "loss": {
+        "committed": 1489,
+        "distinct_processed": 1489,
+        "processed_rows": 1489,
+        "lost": 0,
+        "duplicates": 0
+      }
+    },
+    {
+      "flags": {
+        "IDEMPOTENCY_ENABLED": "true",
+        "EVENT_PUBLISH_MODE": "direct"
+      },
+      "bid": {
+        "total": 1200,
+        "codes": {
+          "201": 1188,
+          "400": 12
+        },
+        "rate409": 0,
+        "rate400": 0.01,
+        "serverFailRate": 0,
+        "p50": 11.034400000004098,
+        "p95": 15.714999999850988,
+        "p99": 27.984600000083447,
+        "p95All": 15.714999999850988
+      },
+      "commitToWorker": {
+        "n": 1188,
+        "p50": 7.822,
+        "p95": 11.331,
+        "max": 53.208
+      },
+      "loss": {
+        "committed": 1486,
+        "distinct_processed": 1486,
+        "processed_rows": 1486,
+        "lost": 0,
+        "duplicates": 0
+      }
+    }
+  ]
+}

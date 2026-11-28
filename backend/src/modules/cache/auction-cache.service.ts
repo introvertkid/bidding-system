@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { Redis } from 'ioredis';
+import { evalFlags } from '../../common/eval/eval-flags';
 import { REDIS_CLIENT } from '../../common/redis/redis.module';
 import { AuctionSnapshot } from '../auctions/auction-view';
 import { AuctionStatus } from '../auctions/entities/auction.entity';
@@ -41,7 +42,9 @@ export class AuctionCacheService {
 
   constructor(@Inject(REDIS_CLIENT) private readonly redis: Redis) {}
 
+  // Đánh giá GP4 (CACHE_ENABLED=false): luôn miss, không ghi gì vào Redis
   async get(auctionId: string): Promise<AuctionSnapshot | null> {
+    if (!evalFlags.cacheEnabled()) return null;
     try {
       const hash = await this.redis.hgetall(auctionKey(auctionId));
       return Object.keys(hash).length ? this.fromHash(hash) : null;
@@ -54,6 +57,7 @@ export class AuctionCacheService {
   }
 
   async save(snapshot: AuctionSnapshot): Promise<void> {
+    if (!evalFlags.cacheEnabled()) return;
     try {
       await this.redis.eval(
         SAVE_SNAPSHOT_SCRIPT,
@@ -76,6 +80,7 @@ export class AuctionCacheService {
     highestBidderId,
     update,
   }: BidPlacedPayload) {
+    if (!evalFlags.cacheEnabled()) return;
     try {
       await this.redis.eval(
         APPLY_BID_SCRIPT,

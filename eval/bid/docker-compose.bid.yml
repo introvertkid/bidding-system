@@ -1,0 +1,84 @@
+# Môi trường đo luồng đặt giá (K0, GP1–GP4) - introvertkid
+# Build target `prod`, giới hạn CPU/RAM cố định giống eval/gp5 (mục 2.1 docs/evaluation_plan.md).
+# Cổng riêng (13200, 15436, 16380) để chạy song song được với môi trường dev và eval/gp5.
+# Mọi cờ đánh giá truyền qua biến môi trường; không đặt thì giữ hành vi mặc định.
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    restart: always
+    cpus: 1.0
+    mem_limit: 512m
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=all
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: bidding_db
+      TZ: UTC
+    ports:
+      - "127.0.0.1:15436:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d bidding_db"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  redis:
+    image: redis:7-alpine
+    restart: "no"
+    cpus: 0.5
+    mem_limit: 256m
+    # Không lưu xuống đĩa: dừng Redis là mất sạch dữ liệu, đúng kịch bản sự cố
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    ports:
+      - "127.0.0.1:16380:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+
+  backend:
+    build:
+      context: ../../backend
+      target: prod
+    # Thí nghiệm chết sau commit đặt "no" rồi tự start ngay, vì Docker tăng dần thời gian chờ khi container chết liên tục
+    restart: ${BACKEND_RESTART:-always}
+    cpus: 1.0
+    mem_limit: 512m
+    environment:
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USERNAME: admin
+      DB_PASSWORD: password123
+      DB_DATABASE: bidding_db
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      PORT: 3000
+      SEED_DEMO_DATA: "false"
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      BID_LOCK_MODE: ${BID_LOCK_MODE:-optimistic}
+      IDEMPOTENCY_ENABLED: ${IDEMPOTENCY_ENABLED:-true}
+      EVENT_PUBLISH_MODE: ${EVENT_PUBLISH_MODE:-outbox}
+      CACHE_ENABLED: ${CACHE_ENABLED:-true}
+      CRASH_POINT: ${CRASH_POINT:-}
+      EVAL_WORKER_DELAY_MS: ${EVAL_WORKER_DELAY_MS:-0}
+      EVAL_WORKER_DELAY_RATIO: ${EVAL_WORKER_DELAY_RATIO:-1}
+      EVAL_RECORD_PROCESSED: ${EVAL_RECORD_PROCESSED:-true}
+      INVOICE_DUE_MS: ${INVOICE_DUE_MS:-10000}
+      OFFER_TTL_MS: ${OFFER_TTL_MS:-5000}
+      SETTLEMENT_POLL_MS: ${SETTLEMENT_POLL_MS:-1000}
+    ports:
+      - "127.0.0.1:13200:3000"
+    tmpfs:
+      - /app/uploads:uid=1000,gid=1000,mode=0755
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy

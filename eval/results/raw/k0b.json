@@ -1,0 +1,272 @@
+{
+  "optimistic": [
+    {
+      "flags": {
+        "BID_LOCK_MODE": "optimistic"
+      },
+      "retry": false,
+      "rounds": 100,
+      "successPerRound": {
+        "median": 3,
+        "min": 1,
+        "max": 5
+      },
+      "successPerRoundMean": 3.28,
+      "highestWonRate": 0.3,
+      "codes": {
+        "201": 328,
+        "400": 2803,
+        "409": 1869
+      },
+      "p95": 269.89720000000125,
+      "p99": 384.2574000000004,
+      "attemptsMean": 1,
+      "roundMsMedian": 186.74759999999878,
+      "invariants": {
+        "I1_more_than_one_valid_bid": 0,
+        "I2_price_or_leader_mismatch": 0,
+        "I4_bid_outbox_mismatch": 0,
+        "I5_outbox_pending": 3,
+        "bid_count": 328
+      }
+    },
+    {
+      "flags": {
+        "BID_LOCK_MODE": "optimistic"
+      },
+      "retry": false,
+      "rounds": 100,
+      "successPerRound": {
+        "median": 3,
+        "min": 1,
+        "max": 5
+      },
+      "successPerRoundMean": 3.11,
+      "highestWonRate": 0.37,
+      "codes": {
+        "201": 311,
+        "400": 2860,
+        "409": 1829
+      },
+      "p95": 239.53510000000097,
+      "p99": 346.7419000000009,
+      "attemptsMean": 1,
+      "roundMsMedian": 178.25230000000738,
+      "invariants": {
+        "I1_more_than_one_valid_bid": 0,
+        "I2_price_or_leader_mismatch": 0,
+        "I4_bid_outbox_mismatch": 0,
+        "I5_outbox_pending": 0,
+        "bid_count": 311
+      }
+    },
+    {
+      "flags": {
+        "BID_LOCK_MODE": "optimistic"
+      },
+      "retry": false,
+      "rounds": 100,
+      "successPerRound": {
+        "median": 3,
+        "min": 1,
+        "max": 5
+      },
+      "successPerRoundMean": 3.23,
+      "highestWonRate": 0.35,
+      "codes": {
+        "201": 323,
+        "400": 2863,
+        "409": 1814
+      },
+      "p95": 236.63889999999083,
+      "p99": 347.28540000000794,
+      "attemptsMean": 1,
+      "roundMsMedian": 179.66620000000694,
+      "invariants": {
+        "I1_more_than_one_valid_bid": 0,
+        "I2_price_or_leader_mismatch": 0,
+        "I4_bid_outbox_mismatch": 0,
+        "I5_outbox_pending": 1,
+        "bid_count": 323
+      }
+    }
+  ],
+  "pessimistic": [
+    {
+      "flags": {
+        "BID_LOCK_MODE": "pessimistic"
+      },
+      "retry": false,
+      "rounds": 100,
+      "successPerRound": {
+        "median": 4,
+        "min": 2,
+        "max": 9
+      },
+      "successPerRoundMean": 4.61,
+      "highestWonRate": 1,
+      "codes": {
+        "201": 461,
+        "400": 4539
+      },
+      "p95": 274.44449999998324,
+      "p99": 357.2677000000258,
+      "attemptsMean": 1,
+      "roundMsMedian": 225.94140000001062,
+      "invariants": {
+        "I1_more_than_one_valid_bid": 0,
+        "I2_price_or_leader_mismatch": 0,
+        "I4_bid_outbox_mismatch": 0,
+        "I5_outbox_pending": 0,
+        "bid_count": 461
+      }
+    },
+    {
+      "flags": {
+        "BID_LOCK_MODE": "pessimistic"
+      },
+      "retry": false,
+      "rounds": 100,
+      "successPerRound": {
+        "median": 5,
+        "min": 1,
+        "max": 10
+      },
+      "successPerRoundMean": 4.6,
+      "highestWonRate": 1,
+      "codes": {
+        "201": 460,
+        "400": 4540
+      },
+      "p95": 291.96179999999003,
+      "p99": 365.0280999999959,
+      "attemptsMean": 1,
+      "roundMsMedian": 238.08770000000368,
+      "invariants": {
+        "I1_more_than_one_valid_bid": 0,
+        "I2_price_or_leader_mismatch": 0,
+        "I4_bid_outbox_mismatch": 0,
+        "I5_outbox_pending": 0,
+        "bid_count": 460
+      }
+    },
+    {
+      "flags": {
+        "BID_LOCK_MODE": "pessimistic"
+      },
+      "retry": false,
+      "rounds": 100,
+      "successPerRound": {
+        "median": 4,
+        "min": 1,
+        "max": 10
+      },
+      "successPerRoundMean": 4.35,
+      "highestWonRate": 1,
+      "codes": {
+        "201": 435,
+        "400": 4565
+      },
+      "p95": 337.0691999999981,
+      "p99": 488.8042000000132,
+      "attemptsMean": 1,
+      "roundMsMedian": 230.0350000000035,
+      "invariants": {
+        "I1_more_than_one_valid_bid": 0,
+        "I2_price_or_leader_mismatch": 0,
+        "I4_bid_outbox_mismatch": 0,
+        "I5_outbox_pending": 0,
+        "bid_count": 435
+      }
+    }
+  ],
+  "optimistic_retry": [
+    {
+      "flags": {
+        "BID_LOCK_MODE": "optimistic"
+      },
+      "retry": true,
+      "rounds": 100,
+      "successPerRound": {
+        "median": 4,
+        "min": 1,
+        "max": 9
+      },
+      "successPerRoundMean": 4.53,
+      "highestWonRate": 1,
+      "codes": {
+        "201": 453,
+        "400": 4547
+      },
+      "p95": 246.5569999999716,
+      "p99": 345.22079999995185,
+      "attemptsMean": 1.4038,
+      "roundMsMedian": 248.91969999996945,
+      "invariants": {
+        "I1_more_than_one_valid_bid": 0,
+        "I2_price_or_leader_mismatch": 0,
+        "I4_bid_outbox_mismatch": 0,
+        "I5_outbox_pending": 3,
+        "bid_count": 453
+      }
+    },
+    {
+      "flags": {
+        "BID_LOCK_MODE": "optimistic"
+      },
+      "retry": true,
+      "rounds": 100,
+      "successPerRound": {
+        "median": 4,
+        "min": 1,
+        "max": 9
+      },
+      "successPerRoundMean": 4.19,
+      "highestWonRate": 1,
+      "codes": {
+        "201": 419,
+        "400": 4581
+      },
+      "p95": 247.0303000000422,
+      "p99": 359.6109999999753,
+      "attemptsMean": 1.3746,
+      "roundMsMedian": 236.63880000001518,
+      "invariants": {
+        "I1_more_than_one_valid_bid": 0,
+        "I2_price_or_leader_mismatch": 0,
+        "I4_bid_outbox_mismatch": 0,
+        "I5_outbox_pending": 1,
+        "bid_count": 419
+      }
+    },
+    {
+      "flags": {
+        "BID_LOCK_MODE": "optimistic"
+      },
+      "retry": true,
+      "rounds": 100,
+      "successPerRound": {
+        "median": 4,
+        "min": 1,
+        "max": 10
+      },
+      "successPerRoundMean": 4.62,
+      "highestWonRate": 1,
+      "codes": {
+        "201": 462,
+        "400": 4538
+      },
+      "p95": 264.67269999999553,
+      "p99": 354.75740000000224,
+      "attemptsMean": 1.402,
+      "roundMsMedian": 249.91820000001462,
+      "invariants": {
+        "I1_more_than_one_valid_bid": 0,
+        "I2_price_or_leader_mismatch": 0,
+        "I4_bid_outbox_mismatch": 0,
+        "I5_outbox_pending": 1,
+        "bid_count": 462
+      }
+    }
+  ]
+}

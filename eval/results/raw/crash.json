@@ -1,0 +1,620 @@
+{
+  "outbox_retry5s": {
+    "flags": {
+      "EVENT_PUBLISH_MODE": "outbox"
+    },
+    "trials": 20,
+    "retryAfterMs": 5000,
+    "committed": 20,
+    "lost": 0,
+    "processedAfterReadyMs": {
+      "median": 40,
+      "min": -3423,
+      "max": 151
+    },
+    "restartMs": {
+      "median": 3476,
+      "min": 3419,
+      "max": 4487
+    },
+    "retryCodes": {
+      "409": 20
+    },
+    "retryMessages": {
+      "Yêu cầu đang được xử lý, vui lòng chờ": 20
+    },
+    "invariants": {
+      "I1_more_than_one_valid_bid": 0,
+      "I2_price_or_leader_mismatch": 0,
+      "I4_bid_outbox_mismatch": 0,
+      "I5_outbox_pending": 0,
+      "bid_count": 20
+    },
+    "detail": [
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 151,
+        "restartMs": 4487,
+        "retry": {
+          "status": 409,
+          "message": "Yêu cầu đang được xử lý, vui lòng chờ",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 95,
+        "restartMs": 3557,
+        "retry": {
+          "status": 409,
+          "message": "Yêu cầu đang được xử lý, vui lòng chờ",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 135,
+        "restartMs": 4065,
+        "retry": {
+          "status": 409,
+          "message": "Yêu cầu đang được xử lý, vui lòng chờ",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 102,
+        "restartMs": 3486,
+        "retry": {
+          "status": 409,
+          "message": "Yêu cầu đang được xử lý, vui lòng chờ",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 56,
+        "restartMs": 3931,
+        "retry": {
+          "status": 409,
+          "message": "Yêu cầu đang được xử lý, vui lòng chờ",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 40,
+        "restartMs": 3550,
+        "retry": {
+          "status": 409,
+          "message": "Yêu cầu đang được xử lý, vui lòng chờ",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 129,
+        "restartMs": 3496,
+        "retry": {
+          "status": 409,
+          "message": "Yêu cầu đang được xử lý, vui lòng chờ",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": -8,
+        "restartMs": 3476,
+        "retry": {
+          "status": 409,
+          "message": "Yêu cầu đang được xử lý, vui lòng chờ",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 26,
+        "restartMs": 3521,
+        "retry": {
+          "status": 409,
+          "message": "Yêu cầu đang được xử lý, vui lòng chờ",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 44,
+        "restartMs": 3480,
+        "retry": {
+          "status": 409,
+          "message": "Yêu cầu đang được xử lý, vui lòng chờ",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 35,
+        "restartMs": 3457,
+        "retry": {
+          "status": 409,
+          "message": "Yêu cầu đang được xử lý, vui lòng chờ",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": -3399,
+        "restartMs": 3456,
+        "retry": {
+          "status": 409,
+          "message": "Yêu cầu đang được xử lý, vui lòng chờ",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 43,
+        "restartMs": 3471,
+        "retry": {
+          "status": 409,
+          "message": "Yêu cầu đang được xử lý, vui lòng chờ",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 25,
+        "restartMs": 3419,
+        "retry": {
+          "status": 409,
+          "message": "Yêu cầu đang được xử lý, vui lòng chờ",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": -10,
+        "restartMs": 3450,
+        "retry": {
+          "status": 409,
+          "message": "Yêu cầu đang được xử lý, vui lòng chờ",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 10,
+        "restartMs": 3471,
+        "retry": {
+          "status": 409,
+          "message": "Yêu cầu đang được xử lý, vui lòng chờ",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": -3423,
+        "restartMs": 3473,
+        "retry": {
+          "status": 409,
+          "message": "Yêu cầu đang được xử lý, vui lòng chờ",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": -11,
+        "restartMs": 3524,
+        "retry": {
+          "status": 409,
+          "message": "Yêu cầu đang được xử lý, vui lòng chờ",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 117,
+        "restartMs": 3433,
+        "retry": {
+          "status": 409,
+          "message": "Yêu cầu đang được xử lý, vui lòng chờ",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 66,
+        "restartMs": 3466,
+        "retry": {
+          "status": 409,
+          "message": "Yêu cầu đang được xử lý, vui lòng chờ",
+          "replayed": false
+        }
+      }
+    ]
+  },
+  "direct": {
+    "flags": {
+      "EVENT_PUBLISH_MODE": "direct"
+    },
+    "trials": 20,
+    "retryAfterMs": null,
+    "committed": 20,
+    "lost": 20,
+    "processedAfterReadyMs": {
+      "median": null,
+      "min": null,
+      "max": null
+    },
+    "restartMs": {
+      "median": 3456,
+      "min": 3282,
+      "max": 6455
+    },
+    "retryCodes": null,
+    "retryMessages": null,
+    "invariants": {
+      "I1_more_than_one_valid_bid": 0,
+      "I2_price_or_leader_mismatch": 0,
+      "I4_bid_outbox_mismatch": 20,
+      "I5_outbox_pending": 0,
+      "bid_count": 20
+    },
+    "detail": [
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": false,
+        "processedAfterReadyMs": null,
+        "restartMs": 3564,
+        "retry": null
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": false,
+        "processedAfterReadyMs": null,
+        "restartMs": 3435,
+        "retry": null
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": false,
+        "processedAfterReadyMs": null,
+        "restartMs": 3481,
+        "retry": null
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": false,
+        "processedAfterReadyMs": null,
+        "restartMs": 3436,
+        "retry": null
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": false,
+        "processedAfterReadyMs": null,
+        "restartMs": 3476,
+        "retry": null
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": false,
+        "processedAfterReadyMs": null,
+        "restartMs": 3551,
+        "retry": null
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": false,
+        "processedAfterReadyMs": null,
+        "restartMs": 3290,
+        "retry": null
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": false,
+        "processedAfterReadyMs": null,
+        "restartMs": 3478,
+        "retry": null
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": false,
+        "processedAfterReadyMs": null,
+        "restartMs": 3442,
+        "retry": null
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": false,
+        "processedAfterReadyMs": null,
+        "restartMs": 6455,
+        "retry": null
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": false,
+        "processedAfterReadyMs": null,
+        "restartMs": 3456,
+        "retry": null
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": false,
+        "processedAfterReadyMs": null,
+        "restartMs": 3522,
+        "retry": null
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": false,
+        "processedAfterReadyMs": null,
+        "restartMs": 3305,
+        "retry": null
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": false,
+        "processedAfterReadyMs": null,
+        "restartMs": 3440,
+        "retry": null
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": false,
+        "processedAfterReadyMs": null,
+        "restartMs": 3676,
+        "retry": null
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": false,
+        "processedAfterReadyMs": null,
+        "restartMs": 3573,
+        "retry": null
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": false,
+        "processedAfterReadyMs": null,
+        "restartMs": 3282,
+        "retry": null
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": false,
+        "processedAfterReadyMs": null,
+        "restartMs": 3453,
+        "retry": null
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": false,
+        "processedAfterReadyMs": null,
+        "restartMs": 3468,
+        "retry": null
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": false,
+        "processedAfterReadyMs": null,
+        "restartMs": 3442,
+        "retry": null
+      }
+    ]
+  },
+  "outbox_retry40s": {
+    "flags": {
+      "EVENT_PUBLISH_MODE": "outbox"
+    },
+    "trials": 10,
+    "retryAfterMs": 40000,
+    "committed": 10,
+    "lost": 1,
+    "processedAfterReadyMs": {
+      "median": 93,
+      "min": -13,
+      "max": 146
+    },
+    "restartMs": {
+      "median": 3705,
+      "min": 3430,
+      "max": 4324
+    },
+    "retryCodes": {
+      "400": 10
+    },
+    "retryMessages": {
+      "Bạn đang là người trả giá cao nhất": 10
+    },
+    "invariants": {
+      "I1_more_than_one_valid_bid": 0,
+      "I2_price_or_leader_mismatch": 0,
+      "I4_bid_outbox_mismatch": 0,
+      "I5_outbox_pending": 0,
+      "bid_count": 10
+    },
+    "detail": [
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": false,
+        "processedAfterReadyMs": null,
+        "restartMs": 3525,
+        "retry": {
+          "status": 400,
+          "message": "Bạn đang là người trả giá cao nhất",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 127,
+        "restartMs": 3465,
+        "retry": {
+          "status": 400,
+          "message": "Bạn đang là người trả giá cao nhất",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 96,
+        "restartMs": 3430,
+        "retry": {
+          "status": 400,
+          "message": "Bạn đang là người trả giá cao nhất",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 134,
+        "restartMs": 3457,
+        "retry": {
+          "status": 400,
+          "message": "Bạn đang là người trả giá cao nhất",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 58,
+        "restartMs": 3705,
+        "retry": {
+          "status": 400,
+          "message": "Bạn đang là người trả giá cao nhất",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 26,
+        "restartMs": 4191,
+        "retry": {
+          "status": 400,
+          "message": "Bạn đang là người trả giá cao nhất",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 64,
+        "restartMs": 4013,
+        "retry": {
+          "status": 400,
+          "message": "Bạn đang là người trả giá cao nhất",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": -13,
+        "restartMs": 4324,
+        "retry": {
+          "status": 400,
+          "message": "Bạn đang là người trả giá cao nhất",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 146,
+        "restartMs": 3799,
+        "retry": {
+          "status": 400,
+          "message": "Bạn đang là người trả giá cao nhất",
+          "replayed": false
+        }
+      },
+      {
+        "firstResponse": "neterr",
+        "committed": true,
+        "eventProcessed": true,
+        "processedAfterReadyMs": 93,
+        "restartMs": 3958,
+        "retry": {
+          "status": 400,
+          "message": "Bạn đang là người trả giá cao nhất",
+          "replayed": false
+        }
+      }
+    ]
+  }
+}
