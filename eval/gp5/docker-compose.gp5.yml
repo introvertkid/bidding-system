@@ -51,6 +51,9 @@ services:
       REDIS_PORT: 6379
       PORT: 3000
       SEED_DEMO_DATA: "false"
+      DB_SYNCHRONIZE: "true"
+      JWT_SECRET: ${JWT_SECRET:-eval-strong-secret-min-32-chars-for-gp5-security-test}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       INVOICE_DUE_MS: ${INVOICE_DUE_MS:-10000}
       OFFER_TTL_MS: ${OFFER_TTL_MS:-5000}
@@ -90,6 +93,9 @@ services:
       REDIS_PORT: 6379
       PORT: 3000
       SEED_DEMO_DATA: "false"
+      DB_SYNCHRONIZE: "true"
+      JWT_SECRET: ${JWT_SECRET:-eval-strong-secret-min-32-chars-for-gp5-security-test}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       INVOICE_DUE_MS: ${INVOICE_DUE_MS:-10000}
       OFFER_TTL_MS: ${OFFER_TTL_MS:-5000}

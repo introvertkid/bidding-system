@@ -113,8 +113,20 @@ describe('InvoicesService', () => {
   });
 
   describe('payInvoice', () => {
+    const setupTxWithInvoice = (mockInvoice: unknown) => {
+      const mockManager = {
+        findOne: jest.fn().mockResolvedValue(mockInvoice),
+        save: jest
+          .fn()
+          .mockImplementation((_entityClass, inv) => Promise.resolve(inv)),
+        update: jest.fn().mockResolvedValue({ affected: 1 }),
+      };
+      dataSource.transaction.mockImplementation(async (cb) => cb(mockManager));
+      return mockManager;
+    };
+
     it('throws NotFoundException if invoice not found', async () => {
-      invoicesRepository.findOne!.mockResolvedValue(null);
+      setupTxWithInvoice(null);
 
       await expect(service.payInvoice('inv-1', 'user-1')).rejects.toThrow(
         NotFoundException,
@@ -122,7 +134,7 @@ describe('InvoicesService', () => {
     });
 
     it('throws ForbiddenException if user is not winner', async () => {
-      invoicesRepository.findOne!.mockResolvedValue({
+      setupTxWithInvoice({
         id: 'inv-1',
         winnerId: 'user-2',
       });
@@ -133,7 +145,7 @@ describe('InvoicesService', () => {
     });
 
     it('throws BadRequestException if invoice is already PAID', async () => {
-      invoicesRepository.findOne!.mockResolvedValue({
+      setupTxWithInvoice({
         id: 'inv-1',
         winnerId: 'user-1',
         status: InvoiceStatus.PAID,
@@ -145,7 +157,7 @@ describe('InvoicesService', () => {
     });
 
     it('throws BadRequestException if invoice is CANCELED', async () => {
-      invoicesRepository.findOne!.mockResolvedValue({
+      setupTxWithInvoice({
         id: 'inv-1',
         winnerId: 'user-1',
         status: InvoiceStatus.CANCELED,
@@ -157,7 +169,7 @@ describe('InvoicesService', () => {
     });
 
     it('throws BadRequestException if invoice is overdue', async () => {
-      invoicesRepository.findOne!.mockResolvedValue({
+      setupTxWithInvoice({
         id: 'inv-1',
         winnerId: 'user-1',
         status: InvoiceStatus.PENDING,
@@ -169,7 +181,7 @@ describe('InvoicesService', () => {
       );
     });
 
-    it('successfully processes payment, marks invoice PAID, updates Settlement to SETTLED and refunds winner deposit', async () => {
+    it('successfully processes payment, marks invoice PAID, updates Settlement to SETTLED and refunds winner deposit using tx manager', async () => {
       const mockInvoice = {
         id: 'inv-1',
         auctionId: 'auc-1',
@@ -177,20 +189,15 @@ describe('InvoicesService', () => {
         status: InvoiceStatus.PENDING,
         dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000),
       };
-      invoicesRepository.findOne!.mockResolvedValue(mockInvoice);
-
-      const mockManager = {
-        save: jest
-          .fn()
-          .mockImplementation((entityClass, inv) => Promise.resolve(inv)),
-        update: jest.fn().mockResolvedValue({ affected: 1 }),
-      };
-
-      dataSource.transaction.mockImplementation(async (cb) => cb(mockManager));
+      const mockManager = setupTxWithInvoice(mockInvoice);
 
       const result = await service.payInvoice('inv-1', 'user-1');
       expect(result.status).toBe(InvoiceStatus.PAID);
       expect(result.paidAt).toBeInstanceOf(Date);
+      expect(mockManager.findOne).toHaveBeenCalledWith(Invoice, {
+        where: { id: 'inv-1' },
+        lock: { mode: 'pessimistic_write' },
+      });
       expect(mockManager.update).toHaveBeenCalledWith(
         Settlement,
         { auctionId: 'auc-1' },
@@ -199,6 +206,7 @@ describe('InvoicesService', () => {
       expect(depositsService.refundWinner).toHaveBeenCalledWith(
         'auc-1',
         'user-1',
+        mockManager,
       );
     });
   });

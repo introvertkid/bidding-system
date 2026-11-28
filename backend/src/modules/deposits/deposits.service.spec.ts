@@ -1,12 +1,14 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
 import { Test, TestingModule } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Auction, AuctionStatus } from '../auctions/entities/auction.entity';
+import { AccountStatus, User } from '../users/entities/user.entity';
 import { DepositsService } from './deposits.service';
 import { Deposit, DepositStatus } from './entities/deposit.entity';
 
@@ -14,6 +16,7 @@ describe('DepositsService', () => {
   let service: DepositsService;
   let depositsRepository: Partial<Record<keyof Repository<Deposit>, jest.Mock>>;
   let auctionsRepository: Partial<Record<keyof Repository<Auction>, jest.Mock>>;
+  let usersRepository: Partial<Record<keyof Repository<User>, jest.Mock>>;
 
   beforeEach(async () => {
     depositsRepository = {
@@ -28,6 +31,13 @@ describe('DepositsService', () => {
       findOne: jest.fn(),
     };
 
+    usersRepository = {
+      findOne: jest.fn().mockResolvedValue({
+        id: 'user-1',
+        accountStatus: AccountStatus.ACTIVE,
+      }),
+    };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         DepositsService,
@@ -38,6 +48,10 @@ describe('DepositsService', () => {
         {
           provide: getRepositoryToken(Auction),
           useValue: auctionsRepository,
+        },
+        {
+          provide: getRepositoryToken(User),
+          useValue: usersRepository,
         },
       ],
     }).compile();
@@ -142,6 +156,29 @@ describe('DepositsService', () => {
       const result = await service.deposit('auc-1', 'user-1', 500_000);
       expect(result.amount).toBe(500_000);
       expect(result.status).toBe(DepositStatus.HELD);
+    });
+
+    it('rejects BANNED user from placing a deposit (B3)', async () => {
+      usersRepository.findOne!.mockResolvedValue({
+        id: 'user-banned',
+        accountStatus: AccountStatus.BANNED,
+      });
+
+      await expect(service.deposit('auc-1', 'user-banned')).rejects.toThrow(
+        ForbiddenException,
+      );
+    });
+
+    it('rejects customAmount below minimum 10% / 50,000đ deposit (B3)', async () => {
+      auctionsRepository.findOne!.mockResolvedValue({
+        id: 'auc-1',
+        status: AuctionStatus.ACTIVE,
+        startingPrice: 10_000_000, // min = 1,000,000
+      });
+
+      await expect(service.deposit('auc-1', 'user-1', 1)).rejects.toThrow(
+        BadRequestException,
+      );
     });
   });
 
@@ -252,6 +289,20 @@ describe('DepositsService', () => {
       depositsRepository.update!.mockResolvedValue({ affected: 0 });
       const res = await service.refundWinner('auc-1', 'winner-1');
       expect(res).toBe(false);
+    });
+
+    it('uses caller EntityManager when provided to avoid pool self-deadlock', async () => {
+      const mockManager = {
+        update: jest.fn().mockResolvedValue({ affected: 1 }),
+      } as any;
+      const res = await service.refundWinner('auc-1', 'winner-1', mockManager);
+      expect(res).toBe(true);
+      expect(mockManager.update).toHaveBeenCalledWith(
+        Deposit,
+        { auctionId: 'auc-1', userId: 'winner-1', status: DepositStatus.HELD },
+        { status: DepositStatus.REFUNDED },
+      );
+      expect(depositsRepository.update).not.toHaveBeenCalled();
     });
   });
 });

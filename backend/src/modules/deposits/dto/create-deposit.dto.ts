@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsNumber, IsOptional, IsPositive } from 'class-validator';
+import { IsNumber, IsOptional, IsPositive, Max } from 'class-validator';
 
 export class CreateDepositDto {
   @ApiPropertyOptional({
@@ -9,5 +9,6 @@ export class CreateDepositDto {
   @IsOptional()
   @IsNumber()
   @IsPositive()
+  @Max(9_999_999_999.99)
   amount?: number;
 }

@@ -22,6 +22,10 @@ export enum OfferStatus {
 
 @Entity('offers')
 @Index(['auctionId', 'bidderId'])
+@Index('uq_offers_one_pending_per_auction', ['auctionId'], {
+  unique: true,
+  where: `"status" = 'PENDING'`,
+})
 export class Offer {
   @PrimaryGeneratedColumn('uuid')
   id: string;

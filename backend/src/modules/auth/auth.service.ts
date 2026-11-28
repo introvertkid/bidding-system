@@ -33,7 +33,11 @@ export class AuthService {
   }
 
   async login({ email, password }: LoginDto) {
-    const user = await this.usersRepository.findOneBy({ email: email.trim().toLowerCase() });
+    const user = await this.usersRepository
+      .createQueryBuilder('user')
+      .addSelect('user.passwordHash')
+      .where('user.email = :email', { email: email.trim().toLowerCase() })
+      .getOne();
     if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
       throw new UnauthorizedException('Email hoặc mật khẩu không đúng');
     }
@@ -47,6 +51,9 @@ export class AuthService {
     const user = await this.usersRepository.findOneBy({ id });
     if (!user) {
       throw new UnauthorizedException('Người dùng không tồn tại');
+    }
+    if (user.accountStatus === AccountStatus.BANNED) {
+      throw new UnauthorizedException('Tài khoản của bạn đã bị khóa');
     }
     return toPublicUser(user);
   }

@@ -80,6 +80,13 @@ describe('Post-Auction Saga Workflow Integration Test', () => {
           );
         if (entityClass === Offer)
           return Promise.resolve(db.offers.get(where.id) || null);
+        if (entityClass === Deposit)
+          return Promise.resolve(
+            Array.from(db.deposits.values()).find(
+              (d) =>
+                d.auctionId === where.auctionId && d.userId === where.userId,
+            ) || null,
+          );
         if (entityClass === Bid)
           return Promise.resolve(
             Array.from(db.bids.values()).find(
@@ -92,6 +99,13 @@ describe('Post-Auction Saga Workflow Integration Test', () => {
       }),
       find: jest.fn().mockImplementation((entityClass, options) => {
         const where = options?.where || {};
+        if (entityClass === Deposit)
+          return Promise.resolve(
+            Array.from(db.deposits.values()).find(
+              (d) =>
+                d.auctionId === where.auctionId && d.userId === where.userId,
+            ) || null,
+          );
         if (entityClass === Bid) {
           const matching = Array.from(db.bids.values())
             .filter((b) => b.auctionId === where.auctionId)
@@ -158,29 +172,46 @@ describe('Post-Auction Saga Workflow Integration Test', () => {
         }
         return Promise.resolve({ affected: 1 });
       }),
-      createQueryBuilder: jest.fn().mockImplementation(() => {
+      createQueryBuilder: jest.fn().mockImplementation((_entityClass, alias) => {
         let auctionId = '';
         let winnerId: string | undefined;
         let heldStatus: string | undefined;
+        let lockedId: string | undefined;
         let newStatus: DepositStatus;
 
         const qb: any = {
+          setLock: jest.fn().mockImplementation(() => qb),
+          setOnLocked: jest.fn().mockImplementation(() => qb),
           update: jest.fn().mockImplementation(() => qb),
           set: jest.fn().mockImplementation((val: any) => {
             newStatus = val.status;
             return qb;
           }),
-          where: jest.fn().mockImplementation((clause: string, params: any) => {
+          where: jest.fn().mockImplementation((_clause: string, params: any) => {
             if (params?.auctionId) auctionId = params.auctionId;
+            if (params?.id) lockedId = params.id;
             return qb;
           }),
           andWhere: jest
             .fn()
-            .mockImplementation((clause: string, params: any) => {
+            .mockImplementation((_clause: string, params: any) => {
               if (params?.winnerId) winnerId = params.winnerId;
               if (params?.heldStatus) heldStatus = params.heldStatus;
               return qb;
             }),
+          getOne: jest.fn().mockImplementation(() => {
+            if (!lockedId) return Promise.resolve(null);
+            if (alias === 'auction') {
+              return Promise.resolve(db.auctions.get(lockedId) || null);
+            }
+            if (alias === 'invoice') {
+              return Promise.resolve(db.invoices.get(lockedId) || null);
+            }
+            if (alias === 'offer') {
+              return Promise.resolve(db.offers.get(lockedId) || null);
+            }
+            return Promise.resolve(null);
+          }),
           execute: jest.fn().mockImplementation(() => {
             let count = 0;
             Array.from(db.deposits.values()).forEach((d) => {
@@ -467,7 +498,7 @@ describe('Post-Auction Saga Workflow Integration Test', () => {
       expect.objectContaining({ offeredPrice: 21_000_000 }),
     );
 
-    // BƯỚC 4: Á QUÂN 2 (USER C) CHẤP NHẬN LỜI MỜI MUA
+    // BƯỚC 4: Á QUÂN 2 (USER C) CHẤP NHẬN LỜI MỜI MUA (tự động giữ lại cọc HELD)
     const acceptResult = await settlementsService.acceptOffer(
       offerC!.id,
       userC.id,
@@ -475,6 +506,7 @@ describe('Post-Auction Saga Workflow Integration Test', () => {
     expect(offerC!.status).toBe(OfferStatus.ACCEPTED);
     expect(auction.highestBidderId).toBe(userC.id);
     expect(auction.currentPrice).toBe(21_000_000);
+    expect(db.deposits.get('dep-c')!.status).toBe(DepositStatus.HELD);
 
     const invoiceC = acceptResult.invoice;
     expect(invoiceC).toBeDefined();
@@ -485,13 +517,6 @@ describe('Post-Auction Saga Workflow Integration Test', () => {
     expect(settlement!.step).toBe('RUNNER_UP_INVOICE');
 
     // BƯỚC 5: Á QUÂN 2 (USER C) THANH TOÁN HÓA ĐƠN
-    db.deposits.set('dep-c', {
-      id: 'dep-c',
-      auctionId,
-      userId: userC.id,
-      amount: 2_000_000,
-      status: DepositStatus.HELD,
-    } as Deposit);
     const paidInvoice = await invoicesService.payInvoice(invoiceC.id, userC.id);
 
     expect(paidInvoice.status).toBe(InvoiceStatus.PAID);

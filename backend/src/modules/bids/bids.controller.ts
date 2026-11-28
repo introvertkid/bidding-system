@@ -11,6 +11,7 @@ import {
 import { ApiBearerAuth, ApiHeader, ApiTags } from '@nestjs/swagger';
 import { CurrentUserId } from '../../common/decorators/current-user-id.decorator';
 import { IdempotencyInterceptor } from '../../common/idempotency/idempotency.interceptor';
+import { RateLimit, RateLimitGuard } from '../../common/rate-limit/rate-limit.guard';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { DepositGuard } from '../deposits/deposit.guard';
 import { BidsService } from './bids.service';
@@ -22,7 +23,8 @@ export class BidsController {
   constructor(private readonly bidsService: BidsService) {}
 
   @Post()
-  @UseGuards(JwtAuthGuard, DepositGuard)
+  @UseGuards(JwtAuthGuard, RateLimitGuard, DepositGuard)
+  @RateLimit({ limit: 15, windowMs: 1_000, keyPrefix: 'bid', keyBy: 'user' })
   @UseInterceptors(IdempotencyInterceptor)
   @ApiBearerAuth()
   @ApiHeader({

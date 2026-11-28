@@ -57,6 +57,16 @@ describe('CorrelationIdMiddleware', () => {
     expect(storeIdInsideNext).toBe(responseHeaders['X-Correlation-ID']);
   });
 
+  it('cắt ngắn X-Correlation-ID vượt quá 64 ký tự và loại bỏ ký tự điều khiển (B5)', () => {
+    const longId = `${'a'.repeat(100)}\r\nFAKE`;
+    const { responseHeaders, storeIdInsideNext } = runWith({
+      [CORRELATION_ID_HEADER]: longId,
+    });
+
+    expect(responseHeaders['X-Correlation-ID']).toBe('a'.repeat(64));
+    expect(storeIdInsideNext).toBe('a'.repeat(64));
+  });
+
   it('ALS không rò rỉ ra ngoài scope của request', () => {
     correlationStore.run({ correlationId: 'outer' }, () => {
       const { storeIdInsideNext, storeIdAfterNext } = runWith({});

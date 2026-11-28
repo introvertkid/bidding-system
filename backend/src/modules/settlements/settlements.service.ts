@@ -17,9 +17,11 @@ import { join } from 'node:path';
 import {
   DataSource,
   EntityManager,
+  In,
   LessThanOrEqual,
   Repository,
 } from 'typeorm';
+import { maskName } from '../../common/utils/mask-name';
 import { Auction, AuctionStatus } from '../auctions/entities/auction.entity';
 import { AuctionGateway } from '../bids/auction.gateway';
 import { Bid, BidStatus } from '../bids/entities/bid.entity';
@@ -199,7 +201,7 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
       const now = new Date();
       const expiredAuctions = await this.auctionsRepository.find({
         where: {
-          status: AuctionStatus.ACTIVE,
+          status: In([AuctionStatus.ACTIVE, AuctionStatus.UPCOMING]),
           endTime: LessThanOrEqual(now),
         },
         relations: { product: true },
@@ -229,42 +231,74 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
    * Xử lý chốt 1 phiên đấu giá hết hạn
    */
   async settleExpiredAuction(auction: Auction): Promise<void> {
+    const postCommitEmits: Array<() => void> = [];
+
     await this.dataSource.transaction(async (manager) => {
-      const hasWinner = Boolean(auction.highestBidderId);
+      // Khóa hàng phiên đấu giá trong transaction để chống chạy đè giữa nhiều replica & chống anti-sniper
+      const freshAuction = await manager
+        .createQueryBuilder(Auction, 'auction')
+        .setLock('pessimistic_write')
+        .setOnLocked('skip_locked')
+        .where('auction.id = :id', { id: auction.id })
+        .getOne();
+
+      if (!freshAuction) return;
+      if (
+        freshAuction.status !== AuctionStatus.ACTIVE &&
+        freshAuction.status !== AuctionStatus.UPCOMING
+      ) {
+        return;
+      }
+      if (freshAuction.endTime && freshAuction.endTime > new Date()) {
+        // Phiên vừa được gia hạn bởi anti-sniper bid trước khi transaction này khóa được hàng
+        return;
+      }
+
+      const hasWinner = Boolean(freshAuction.highestBidderId);
 
       if (hasWinner) {
-        // 1. Chuyển trạng thái phiên sang ENDED
+        // 1. Chuyển trạng thái phiên sang ENDED và tăng version để chặn bid đồng thời qua optimistic lock
         await manager.update(
           Auction,
-          { id: auction.id },
-          { status: AuctionStatus.ENDED },
+          { id: freshAuction.id },
+          {
+            status: AuctionStatus.ENDED,
+            version: Number(freshAuction.version ?? 1) + 1,
+          },
         );
 
         // Tìm bid chiến thắng
         const winningBid = await manager.findOne(Bid, {
           where: {
-            auctionId: auction.id,
-            bidderId: auction.highestBidderId,
+            auctionId: freshAuction.id,
+            bidderId: freshAuction.highestBidderId,
             status: BidStatus.VALID,
           },
           order: { amount: 'DESC' },
         });
 
+        const winner = await manager.findOne(User, {
+          where: { id: freshAuction.highestBidderId },
+        });
+        const winnerName = winner?.fullName
+          ? maskName(winner.fullName)
+          : undefined;
+
         // 2. Tạo hóa đơn cho người trúng đấu giá (thời hạn mặc định 3 ngày, cấu hình được qua INVOICE_DUE_MS)
         const dueDate = new Date(Date.now() + this.getInvoiceDueMs());
         let invoice = await manager.findOne(Invoice, {
           where: {
-            auctionId: auction.id,
-            winnerId: auction.highestBidderId,
+            auctionId: freshAuction.id,
+            winnerId: freshAuction.highestBidderId,
             status: InvoiceStatus.PENDING,
           },
         });
 
         if (!invoice) {
           invoice = manager.create(Invoice, {
-            auctionId: auction.id,
-            winnerId: auction.highestBidderId,
-            amount: auction.currentPrice,
+            auctionId: freshAuction.id,
+            winnerId: freshAuction.highestBidderId,
+            amount: freshAuction.currentPrice,
             status: InvoiceStatus.PENDING,
             dueDate,
           });
@@ -273,19 +307,19 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
 
         // 3. Khởi tạo bản ghi Saga Settlement
         let settlement = await manager.findOne(Settlement, {
-          where: { auctionId: auction.id },
+          where: { auctionId: freshAuction.id },
         });
 
         if (!settlement) {
           settlement = manager.create(Settlement, {
-            auctionId: auction.id,
-            winnerId: auction.highestBidderId,
+            auctionId: freshAuction.id,
+            winnerId: freshAuction.highestBidderId,
             winningBidId: winningBid?.id ?? null,
             status: SettlementStatus.INVOICE_PENDING,
             step: 'INITIAL_INVOICE',
           });
         } else {
-          settlement.winnerId = auction.highestBidderId;
+          settlement.winnerId = freshAuction.highestBidderId;
           settlement.winningBidId = winningBid?.id ?? null;
           settlement.status = SettlementStatus.INVOICE_PENDING;
           settlement.step = 'INITIAL_INVOICE';
@@ -297,47 +331,52 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
           .createQueryBuilder()
           .update(Deposit)
           .set({ status: DepositStatus.REFUNDED })
-          .where('auction_id = :auctionId', { auctionId: auction.id })
+          .where('auction_id = :auctionId', { auctionId: freshAuction.id })
           .andWhere('user_id != :winnerId', {
-            winnerId: auction.highestBidderId,
+            winnerId: freshAuction.highestBidderId,
           })
           .andWhere('status = :heldStatus', { heldStatus: DepositStatus.HELD })
           .execute();
 
-        // 5. Phát thông báo realtime
-        this.auctionGateway.emitAuctionEnded(auction.id, {
-          auctionId: auction.id,
-          status: 'ENDED',
-          winnerId: auction.highestBidderId,
-          finalPrice: Number(auction.currentPrice),
-        });
-
-        this.auctionGateway.emitInvoiceCreated(auction.highestBidderId, {
-          invoiceId: invoice.id,
-          auctionId: auction.id,
-          amount: Number(invoice.amount),
-          dueDate: invoice.dueDate.toISOString(),
+        const createdInvoice = invoice;
+        // 5. Xếp lịch phát thông báo realtime CHỈ SAU KHI transaction commit (xóa bỏ phantom notification G5c)
+        postCommitEmits.push(() => {
+          this.auctionGateway.emitAuctionEnded(freshAuction.id, {
+            auctionId: freshAuction.id,
+            status: 'ENDED',
+            winnerName,
+            finalPrice: Number(freshAuction.currentPrice),
+          });
+          this.auctionGateway.emitInvoiceCreated(freshAuction.highestBidderId, {
+            invoiceId: createdInvoice.id,
+            auctionId: freshAuction.id,
+            amount: Number(createdInvoice.amount),
+            dueDate: createdInvoice.dueDate.toISOString(),
+          });
         });
 
         this.logger.log(
-          `Phiên ${auction.id} đã ENDED thành công, người thắng: ${auction.highestBidderId}, tạo hóa đơn: ${invoice.id}`,
+          `Phiên ${freshAuction.id} đã ENDED thành công, người thắng: ${freshAuction.highestBidderId}, tạo hóa đơn: ${invoice.id}`,
         );
-        await this.maybeCrashBeforeCommit(`settle:${auction.id}`);
+        await this.maybeCrashBeforeCommit(`settle:${freshAuction.id}`);
       } else {
         // Không ai tham gia bid -> FAILED
         await manager.update(
           Auction,
-          { id: auction.id },
-          { status: AuctionStatus.FAILED },
+          { id: freshAuction.id },
+          {
+            status: AuctionStatus.FAILED,
+            version: Number(freshAuction.version ?? 1) + 1,
+          },
         );
 
         let settlement = await manager.findOne(Settlement, {
-          where: { auctionId: auction.id },
+          where: { auctionId: freshAuction.id },
         });
 
         if (!settlement) {
           settlement = manager.create(Settlement, {
-            auctionId: auction.id,
+            auctionId: freshAuction.id,
             status: SettlementStatus.FAILED,
             step: 'COMPLETED',
             failureReason: 'NO_BIDS',
@@ -354,21 +393,27 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
           .createQueryBuilder()
           .update(Deposit)
           .set({ status: DepositStatus.REFUNDED })
-          .where('auction_id = :auctionId', { auctionId: auction.id })
+          .where('auction_id = :auctionId', { auctionId: freshAuction.id })
           .andWhere('status = :heldStatus', { heldStatus: DepositStatus.HELD })
           .execute();
 
-        this.auctionGateway.emitAuctionEnded(auction.id, {
-          auctionId: auction.id,
-          status: 'FAILED',
+        postCommitEmits.push(() => {
+          this.auctionGateway.emitAuctionEnded(freshAuction.id, {
+            auctionId: freshAuction.id,
+            status: 'FAILED',
+          });
         });
 
         this.logger.log(
-          `Phiên ${auction.id} kết thúc FAILED do không có lượt đặt giá nào.`,
+          `Phiên ${freshAuction.id} kết thúc FAILED do không có lượt đặt giá nào.`,
         );
-        await this.maybeCrashBeforeCommit(`settle:${auction.id}`);
+        await this.maybeCrashBeforeCommit(`settle:${freshAuction.id}`);
       }
     });
+
+    for (const emit of postCommitEmits) {
+      emit();
+    }
   }
 
   /**
@@ -418,17 +463,33 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
    * Xử lý bù trừ cho 1 hóa đơn quá hạn
    */
   async handleSingleOverdueInvoice(invoice: Invoice): Promise<void> {
+    const postCommitEmits: Array<() => void> = [];
+
     await this.dataSource.transaction(async (manager) => {
+      const freshInvoice = await manager
+        .createQueryBuilder(Invoice, 'invoice')
+        .setLock('pessimistic_write')
+        .setOnLocked('skip_locked')
+        .where('invoice.id = :id', { id: invoice.id })
+        .getOne();
+
+      if (!freshInvoice || freshInvoice.status !== InvoiceStatus.PENDING) {
+        return;
+      }
+      if (freshInvoice.dueDate > new Date()) {
+        return;
+      }
+
       // 1. Hủy hóa đơn
-      invoice.status = InvoiceStatus.CANCELED;
-      await manager.save(Invoice, invoice);
+      freshInvoice.status = InvoiceStatus.CANCELED;
+      await manager.save(Invoice, freshInvoice);
 
       // 2. Tịch thu tiền cọc người thắng (phạt vi phạm)
       await manager.update(
         Deposit,
         {
-          auctionId: invoice.auctionId,
-          userId: invoice.winnerId,
+          auctionId: freshInvoice.auctionId,
+          userId: freshInvoice.winnerId,
           status: DepositStatus.HELD,
         },
         { status: DepositStatus.FORFEITED },
@@ -436,11 +497,11 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
 
       // 3. Ghi nhận vi phạm tài khoản người thắng
       const violator = await manager.findOne(User, {
-        where: { id: invoice.winnerId },
+        where: { id: freshInvoice.winnerId },
       });
       if (violator) {
         this.logger.warn(
-          `Ghi nhận vi phạm quá hạn thanh toán đối với user ${violator.email} (${violator.id}) tại phiên ${invoice.auctionId}`,
+          `Ghi nhận vi phạm quá hạn thanh toán đối với user ${violator.email} (${violator.id}) tại phiên ${freshInvoice.auctionId}`,
         );
         // Tùy chính sách hệ thống: giảm điểm uy tín
         const newScore = Math.max(0, Number(violator.ratingScore) - 1.0);
@@ -454,10 +515,15 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
       // 4. Tìm kiếm Á quân (Runner-up) kế tiếp
       await this.findAndInviteNextRunnerUp(
         manager,
-        invoice.auctionId,
+        freshInvoice.auctionId,
         invoice.auction?.product?.title,
+        postCommitEmits,
       );
     });
+
+    for (const emit of postCommitEmits) {
+      emit();
+    }
   }
 
   /**
@@ -484,19 +550,38 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
       );
 
       for (const offer of expiredOffers) {
+        const postCommitEmits: Array<() => void> = [];
         await this.dataSource.transaction(async (manager) => {
-          offer.status = OfferStatus.EXPIRED;
-          await manager.save(Offer, offer);
+          const freshOffer = await manager
+            .createQueryBuilder(Offer, 'offer')
+            .setLock('pessimistic_write')
+            .setOnLocked('skip_locked')
+            .where('offer.id = :id', { id: offer.id })
+            .getOne();
+
+          if (!freshOffer || freshOffer.status !== OfferStatus.PENDING) {
+            return;
+          }
+          if (freshOffer.expiresAt && freshOffer.expiresAt > new Date()) {
+            return;
+          }
+
+          freshOffer.status = OfferStatus.EXPIRED;
+          await manager.save(Offer, freshOffer);
 
           this.logger.log(
-            `Lời mời ${offer.id} cho user ${offer.bidderId} đã hết hạn. Chuyển sang người tiếp theo.`,
+            `Lời mời ${freshOffer.id} cho user ${freshOffer.bidderId} đã hết hạn. Chuyển sang người tiếp theo.`,
           );
           await this.findAndInviteNextRunnerUp(
             manager,
-            offer.auctionId,
+            freshOffer.auctionId,
             offer.auction?.product?.title,
+            postCommitEmits,
           );
         });
+        for (const emit of postCommitEmits) {
+          emit();
+        }
       }
     } catch (err) {
       const error = err instanceof Error ? err : new Error(String(err));
@@ -516,6 +601,7 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
     manager: EntityManager,
     auctionId: string,
     productTitle?: string,
+    postCommitEmits?: Array<() => void>,
   ): Promise<Offer | null> {
     let settlement = await manager.findOne(Settlement, {
       where: { auctionId },
@@ -531,6 +617,13 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
 
     // Lấy danh sách các user đã từng bị phạt/từ chối/hết hạn offer trong phiên này
     const previousOffers = await manager.find(Offer, { where: { auctionId } });
+    const existingPendingOffer = previousOffers.find(
+      (off) => off.status === OfferStatus.PENDING,
+    );
+    if (existingPendingOffer) {
+      return existingPendingOffer;
+    }
+
     const excludedUserIds = new Set<string>();
 
     if (settlement.winnerId) {
@@ -578,14 +671,21 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
       settlement.currentOfferId = savedOffer.id;
       await manager.save(Settlement, settlement);
 
-      // Phát sự kiện realtime offer_received
-      this.auctionGateway.emitOfferReceived(nextRunnerUpBid.bidderId, {
-        offerId: savedOffer.id,
-        auctionId,
-        productName: productTitle,
-        offeredPrice: Number(savedOffer.offeredPrice),
-        expiresAt: savedOffer.expiresAt.toISOString(),
-      });
+      // Phát sự kiện realtime offer_received (sau commit nếu được truyền postCommitEmits)
+      const emitOffer = () => {
+        this.auctionGateway.emitOfferReceived(nextRunnerUpBid.bidderId, {
+          offerId: savedOffer.id,
+          auctionId,
+          productName: productTitle,
+          offeredPrice: Number(savedOffer.offeredPrice),
+          expiresAt: savedOffer.expiresAt.toISOString(),
+        });
+      };
+      if (postCommitEmits) {
+        postCommitEmits.push(emitOffer);
+      } else {
+        emitOffer();
+      }
 
       this.logger.log(
         `Đã gửi lời mời mua (Offer ${savedOffer.id}) cho runner-up ${nextRunnerUpBid.bidderId} với giá ${savedOffer.offeredPrice}`,
@@ -608,10 +708,17 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
         { status: AuctionStatus.FAILED },
       );
 
-      this.auctionGateway.emitAuctionEnded(auctionId, {
-        auctionId,
-        status: 'FAILED',
-      });
+      const emitFailed = () => {
+        this.auctionGateway.emitAuctionEnded(auctionId, {
+          auctionId,
+          status: 'FAILED',
+        });
+      };
+      if (postCommitEmits) {
+        postCommitEmits.push(emitFailed);
+      } else {
+        emitFailed();
+      }
 
       this.logger.warn(
         `Phiên ${auctionId} không còn runner-up nào hợp lệ -> chuyển FAILED`,
@@ -640,36 +747,41 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
    * API: Runner-up Chấp nhận lời mời mua
    */
   async acceptOffer(offerId: string, userId: string) {
-    const offer = await this.offersRepository.findOne({
-      where: { id: offerId },
-      relations: { auction: true },
-    });
+    const postCommitEmits: Array<() => void> = [];
 
-    if (!offer) {
-      throw new NotFoundException('Lời mời không tồn tại');
-    }
+    const txResult = await this.dataSource.transaction(async (manager) => {
+      const offer = await manager.findOne(Offer, {
+        where: { id: offerId },
+        lock: { mode: 'pessimistic_write' },
+      });
 
-    if (offer.bidderId !== userId) {
-      throw new ForbiddenException('Bạn không phải là người nhận lời mời này');
-    }
+      if (!offer) {
+        throw new NotFoundException('Lời mời không tồn tại');
+      }
 
-    if (offer.status !== OfferStatus.PENDING) {
-      throw new BadRequestException(
-        `Lời mời đã ở trạng thái ${offer.status}, không thể chấp nhận`,
-      );
-    }
+      if (offer.bidderId !== userId) {
+        throw new ForbiddenException('Bạn không phải là người nhận lời mời này');
+      }
 
-    const now = new Date();
-    if (offer.expiresAt < now) {
-      await this.dataSource.transaction(async (manager) => {
+      if (offer.status !== OfferStatus.PENDING) {
+        throw new BadRequestException(
+          `Lời mời đã ở trạng thái ${offer.status}, không thể chấp nhận`,
+        );
+      }
+
+      const now = new Date();
+      if (offer.expiresAt < now) {
         offer.status = OfferStatus.EXPIRED;
         await manager.save(Offer, offer);
-        await this.findAndInviteNextRunnerUp(manager, offer.auctionId);
-      });
-      throw new BadRequestException('Lời mời mua này đã hết hạn');
-    }
+        await this.findAndInviteNextRunnerUp(
+          manager,
+          offer.auctionId,
+          undefined,
+          postCommitEmits,
+        );
+        return { expired: true as const };
+      }
 
-    return this.dataSource.transaction(async (manager) => {
       // 1. Chuyển offer sang ACCEPTED
       offer.status = OfferStatus.ACCEPTED;
       await manager.save(Offer, offer);
@@ -696,7 +808,35 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
         },
       );
 
-      // 4. Tạo hóa đơn mới cho người chấp nhận (thời hạn mặc định 3 ngày, cấu hình được qua INVOICE_DUE_MS)
+      // 4. Giữ lại tiền cọc của runner-up (G5a Đường 6: tránh bùng cọc miễn phí)
+      const existingDeposit = await manager.findOne(Deposit, {
+        where: { auctionId: offer.auctionId, userId: offer.bidderId },
+      });
+      if (existingDeposit) {
+        existingDeposit.status = DepositStatus.HELD;
+        await manager.save(Deposit, existingDeposit);
+      } else {
+        const auction = await manager.findOne(Auction, {
+          where: { id: offer.auctionId },
+        });
+        const minDeposit = Math.max(
+          Math.round(
+            Number(auction?.startingPrice ?? offer.offeredPrice) * 0.1,
+          ),
+          50_000,
+        );
+        await manager.save(
+          Deposit,
+          manager.create(Deposit, {
+            auctionId: offer.auctionId,
+            userId: offer.bidderId,
+            amount: minDeposit,
+            status: DepositStatus.HELD,
+          }),
+        );
+      }
+
+      // 5. Tạo hóa đơn mới cho người chấp nhận (thời hạn mặc định 3 ngày, cấu hình được qua INVOICE_DUE_MS)
       const dueDate = new Date(Date.now() + this.getInvoiceDueMs());
       const invoice = manager.create(Invoice, {
         auctionId: offer.auctionId,
@@ -707,12 +847,14 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
       });
       const savedInvoice = await manager.save(Invoice, invoice);
 
-      // 5. Thông báo realtime
-      this.auctionGateway.emitInvoiceCreated(offer.bidderId, {
-        invoiceId: savedInvoice.id,
-        auctionId: offer.auctionId,
-        amount: Number(savedInvoice.amount),
-        dueDate: savedInvoice.dueDate.toISOString(),
+      // 6. Thông báo realtime chỉ phát sau khi commit thành công
+      postCommitEmits.push(() => {
+        this.auctionGateway.emitInvoiceCreated(offer.bidderId, {
+          invoiceId: savedInvoice.id,
+          auctionId: offer.auctionId,
+          amount: Number(savedInvoice.amount),
+          dueDate: savedInvoice.dueDate.toISOString(),
+        });
       });
 
       this.logger.log(
@@ -721,35 +863,52 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
       await this.maybeCrashBeforeCommit(`accept_offer:${offer.id}`);
 
       return {
+        expired: false as const,
         offer,
         invoice: savedInvoice,
       };
     });
+
+    for (const emit of postCommitEmits) {
+      emit();
+    }
+
+    if (txResult.expired) {
+      throw new BadRequestException('Lời mời mua này đã hết hạn');
+    }
+
+    return {
+      offer: txResult.offer,
+      invoice: txResult.invoice,
+    };
   }
 
   /**
    * API: Runner-up Từ chối lời mời mua
    */
   async declineOffer(offerId: string, userId: string) {
-    const offer = await this.offersRepository.findOne({
-      where: { id: offerId },
-    });
+    const postCommitEmits: Array<() => void> = [];
 
-    if (!offer) {
-      throw new NotFoundException('Lời mời không tồn tại');
-    }
+    const result = await this.dataSource.transaction(async (manager) => {
+      const offer = await manager.findOne(Offer, {
+        where: { id: offerId },
+        lock: { mode: 'pessimistic_write' },
+      });
 
-    if (offer.bidderId !== userId) {
-      throw new ForbiddenException('Bạn không phải là người nhận lời mời này');
-    }
+      if (!offer) {
+        throw new NotFoundException('Lời mời không tồn tại');
+      }
 
-    if (offer.status !== OfferStatus.PENDING) {
-      throw new BadRequestException(
-        `Lời mời đã ở trạng thái ${offer.status}, không thể từ chối`,
-      );
-    }
+      if (offer.bidderId !== userId) {
+        throw new ForbiddenException('Bạn không phải là người nhận lời mời này');
+      }
 
-    return this.dataSource.transaction(async (manager) => {
+      if (offer.status !== OfferStatus.PENDING) {
+        throw new BadRequestException(
+          `Lời mời đã ở trạng thái ${offer.status}, không thể từ chối`,
+        );
+      }
+
       offer.status = OfferStatus.DECLINED;
       await manager.save(Offer, offer);
 
@@ -761,6 +920,8 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
       const nextOffer = await this.findAndInviteNextRunnerUp(
         manager,
         offer.auctionId,
+        undefined,
+        postCommitEmits,
       );
 
       return {
@@ -768,5 +929,11 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
         hasNextRunnerUp: Boolean(nextOffer),
       };
     });
+
+    for (const emit of postCommitEmits) {
+      emit();
+    }
+
+    return result;
   }
 }

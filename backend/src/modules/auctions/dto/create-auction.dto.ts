@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { IsDate, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString } from 'class-validator';
+import { IsDate, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString, Max } from 'class-validator';
 
 // Gửi dạng multipart/form-data (kèm file `image`), nên số và ngày cần @Type để chuyển kiểu
 export class CreateAuctionDto {
@@ -18,6 +18,7 @@ export class CreateAuctionDto {
   @Type(() => Number)
   @IsNumber()
   @IsPositive()
+  @Max(9_999_999_999.99)
   startingPrice: number;
 
   @ApiPropertyOptional({ description: 'Bỏ trống để dùng bước giá mặc định theo giá khởi điểm' })
@@ -25,6 +26,7 @@ export class CreateAuctionDto {
   @Type(() => Number)
   @IsNumber()
   @IsPositive()
+  @Max(9_999_999_999.99)
   bidIncrement?: number;
 
   @ApiProperty({ example: '2026-10-06T09:00:00+07:00' })

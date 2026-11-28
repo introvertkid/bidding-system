@@ -6,6 +6,7 @@ import {
   UpdateDateColumn,
   ManyToOne,
   JoinColumn,
+  Index,
 } from 'typeorm';
 import { Auction } from '../../auctions/entities/auction.entity';
 import { User } from '../../users/entities/user.entity';
@@ -17,6 +18,14 @@ export enum InvoiceStatus {
 }
 
 @Entity('invoices')
+@Index('uq_invoices_one_pending_per_auction', ['auctionId'], {
+  unique: true,
+  where: `"status" = 'PENDING'`,
+})
+@Index('uq_invoices_one_paid_per_auction', ['auctionId'], {
+  unique: true,
+  where: `"status" = 'PAID'`,
+})
 export class Invoice {
   @PrimaryGeneratedColumn('uuid')
   id: string;
