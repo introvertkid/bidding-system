@@ -1,0 +1,63 @@
+{
+  "responses": [
+    201,
+    201
+  ],
+  "responseCorrelationIds": [
+    "eval-g1b-first-bid",
+    "eval-g1b-second-bid"
+  ],
+  "linesWithFirstId": [
+    {
+      "context": "pino-http",
+      "msg": "request completed"
+    },
+    {
+      "context": "AuctionEventsProcessor",
+      "msg": "Xử lý BID_PLACED của phiên e6de7173-2d84-4c78-aa0d-4fb9588e2e12"
+    }
+  ],
+  "linesWithSecondId": [
+    {
+      "context": "pino-http",
+      "msg": "request completed"
+    },
+    {
+      "context": "AuctionEventsProcessor",
+      "msg": "Xử lý BID_PLACED của phiên e6de7173-2d84-4c78-aa0d-4fb9588e2e12"
+    }
+  ],
+  "linesMentioningAuction": [
+    {
+      "msg": "request completed",
+      "correlationId": "e8fb75a0-95f2-4513-97b0-81350151b324"
+    },
+    {
+      "msg": "request completed",
+      "correlationId": "ab2c8883-99df-416f-b65b-954248a40e99"
+    },
+    {
+      "msg": "request completed",
+      "correlationId": "eval-g1b-first-bid"
+    },
+    {
+      "msg": "request completed",
+      "correlationId": "eval-g1b-second-bid"
+    },
+    {
+      "context": "AuctionEventsProcessor",
+      "msg": "Xử lý BID_PLACED của phiên e6de7173-2d84-4c78-aa0d-4fb9588e2e12",
+      "correlationId": "eval-g1b-first-bid"
+    },
+    {
+      "context": "AuctionEventsProcessor",
+      "msg": "Xử lý BID_PLACED của phiên e6de7173-2d84-4c78-aa0d-4fb9588e2e12",
+      "correlationId": "eval-g1b-second-bid"
+    },
+    {
+      "context": "SettlementsService",
+      "msg": "Phiên e6de7173-2d84-4c78-aa0d-4fb9588e2e12 đã ENDED thành công, người thắng: 41f413b5-c433-40ef-8175-1384ddda2abf, tạo hóa đơn: c26baba0-dc87-4bc2-8202-615f0cef4737",
+      "correlationId": null
+    }
+  ]
+}

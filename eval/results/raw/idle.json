@@ -1,0 +1,52 @@
+{
+  "relay_only": {
+    "seconds": 30,
+    "totalCalls": 450,
+    "queriesPerSec": 15,
+    "top": [
+      {
+        "calls": 150,
+        "query": "COMMIT"
+      },
+      {
+        "calls": 150,
+        "query": "START TRANSACTION"
+      },
+      {
+        "calls": 150,
+        "query": "SELECT \"event\".\"id\" AS \"event_id\", \"event\".\"correlation_id\" AS \"event_correlation_id\", \"event\".\"aggregate_type\" AS \"event_aggregate_type\", \"event\".\"aggregate_id"
+      }
+    ]
+  },
+  "relay_and_saga_default": {
+    "seconds": 30,
+    "totalCalls": 468,
+    "queriesPerSec": 15.6,
+    "top": [
+      {
+        "calls": 150,
+        "query": "COMMIT"
+      },
+      {
+        "calls": 150,
+        "query": "START TRANSACTION"
+      },
+      {
+        "calls": 150,
+        "query": "SELECT \"event\".\"id\" AS \"event_id\", \"event\".\"correlation_id\" AS \"event_correlation_id\", \"event\".\"aggregate_type\" AS \"event_aggregate_type\", \"event\".\"aggregate_id"
+      },
+      {
+        "calls": 6,
+        "query": "SELECT \"Offer\".\"id\" AS \"Offer_id\", \"Offer\".\"settlement_id\" AS \"Offer_settlement_id\", \"Offer\".\"auction_id\" AS \"Offer_auction_id\", \"Offer\".\"bidder_id\" AS \"Offer_b"
+      },
+      {
+        "calls": 6,
+        "query": "SELECT \"Invoice\".\"id\" AS \"Invoice_id\", \"Invoice\".\"auction_id\" AS \"Invoice_auction_id\", \"Invoice\".\"winner_id\" AS \"Invoice_winner_id\", \"Invoice\".\"amount\" AS \"Invo"
+      },
+      {
+        "calls": 6,
+        "query": "SELECT \"Auction\".\"id\" AS \"Auction_id\", \"Auction\".\"product_id\" AS \"Auction_product_id\", \"Auction\".\"status\" AS \"Auction_status\", \"Auction\".\"start_time\" AS \"Auctio"
+      }
+    ]
+  }
+}

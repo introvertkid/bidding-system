@@ -1,0 +1,496 @@
+{
+  "idem_on_outbox": [
+    {
+      "flags": {
+        "IDEMPOTENCY_ENABLED": "true",
+        "EVENT_PUBLISH_MODE": "outbox"
+      },
+      "window": {
+        "total": 200,
+        "codes": {
+          "201": 4,
+          "500": 192,
+          "timeout": 4
+        },
+        "failRate": 0.98
+      },
+      "beforeOutage": {
+        "codes": {
+          "201": 192,
+          "400": 8
+        }
+      },
+      "all": {
+        "total": 800,
+        "codes": {
+          "201": 558,
+          "400": 30,
+          "409": 8,
+          "500": 200,
+          "timeout": 4
+        },
+        "rate409": 0.01,
+        "rate400": 0.0375,
+        "serverFailRate": 0.255,
+        "p50": 13.945499999914318,
+        "p95": 25.20770000014454,
+        "p99": 57.900499999988824,
+        "p95All": 8179.091700000223
+      },
+      "loss": {
+        "committed": 558,
+        "distinct_processed": 558,
+        "processed_rows": 558,
+        "lost": 0,
+        "duplicates": 0
+      },
+      "caughtUpMsAfterRedisBack": 18976,
+      "invariants": {
+        "I1_more_than_one_valid_bid": 0,
+        "I2_price_or_leader_mismatch": 0,
+        "I4_bid_outbox_mismatch": 0,
+        "I5_outbox_pending": 0,
+        "bid_count": 558
+      },
+      "cache": {
+        "checked": 0,
+        "mismatched": 0
+      }
+    },
+    {
+      "flags": {
+        "IDEMPOTENCY_ENABLED": "true",
+        "EVENT_PUBLISH_MODE": "outbox"
+      },
+      "window": {
+        "total": 200,
+        "codes": {
+          "201": 5,
+          "400": 110,
+          "409": 3,
+          "500": 82
+        },
+        "failRate": 0.41
+      },
+      "beforeOutage": {
+        "codes": {
+          "201": 197,
+          "400": 3
+        }
+      },
+      "all": {
+        "total": 800,
+        "codes": {
+          "201": 546,
+          "400": 162,
+          "409": 10,
+          "500": 82
+        },
+        "rate409": 0.0125,
+        "rate400": 0.2025,
+        "serverFailRate": 0.1025,
+        "p50": 12.107100000139326,
+        "p95": 20.99169999966398,
+        "p99": 40.28599999984726,
+        "p95All": 6026.264899999835
+      },
+      "loss": {
+        "committed": 546,
+        "distinct_processed": 546,
+        "processed_rows": 546,
+        "lost": 0,
+        "duplicates": 0
+      },
+      "caughtUpMsAfterRedisBack": 19021,
+      "invariants": {
+        "I1_more_than_one_valid_bid": 0,
+        "I2_price_or_leader_mismatch": 0,
+        "I4_bid_outbox_mismatch": 0,
+        "I5_outbox_pending": 0,
+        "bid_count": 546
+      },
+      "cache": {
+        "checked": 0,
+        "mismatched": 0
+      }
+    },
+    {
+      "flags": {
+        "IDEMPOTENCY_ENABLED": "true",
+        "EVENT_PUBLISH_MODE": "outbox"
+      },
+      "window": {
+        "total": 200,
+        "codes": {
+          "201": 5,
+          "400": 109,
+          "409": 4,
+          "500": 82
+        },
+        "failRate": 0.41
+      },
+      "beforeOutage": {
+        "codes": {
+          "201": 199,
+          "400": 1
+        }
+      },
+      "all": {
+        "total": 800,
+        "codes": {
+          "201": 543,
+          "400": 164,
+          "409": 11,
+          "500": 82
+        },
+        "rate409": 0.01375,
+        "rate400": 0.205,
+        "serverFailRate": 0.1025,
+        "p50": 11.769899999722838,
+        "p95": 18.99310000007972,
+        "p99": 39.8808000003919,
+        "p95All": 6060.347000000067
+      },
+      "loss": {
+        "committed": 543,
+        "distinct_processed": 543,
+        "processed_rows": 543,
+        "lost": 0,
+        "duplicates": 0
+      },
+      "caughtUpMsAfterRedisBack": 19054,
+      "invariants": {
+        "I1_more_than_one_valid_bid": 0,
+        "I2_price_or_leader_mismatch": 0,
+        "I4_bid_outbox_mismatch": 0,
+        "I5_outbox_pending": 0,
+        "bid_count": 543
+      },
+      "cache": {
+        "checked": 0,
+        "mismatched": 0
+      }
+    }
+  ],
+  "idem_off_outbox": [
+    {
+      "flags": {
+        "IDEMPOTENCY_ENABLED": "false",
+        "EVENT_PUBLISH_MODE": "outbox"
+      },
+      "window": {
+        "total": 200,
+        "codes": {
+          "201": 197,
+          "400": 3
+        },
+        "failRate": 0
+      },
+      "beforeOutage": {
+        "codes": {
+          "201": 198,
+          "400": 2
+        }
+      },
+      "all": {
+        "total": 800,
+        "codes": {
+          "201": 790,
+          "400": 10
+        },
+        "rate409": 0,
+        "rate400": 0.0125,
+        "serverFailRate": 0,
+        "p50": 12.999700000043958,
+        "p95": 19.713400000240654,
+        "p99": 35.22630000021309,
+        "p95All": 19.326499999966472
+      },
+      "loss": {
+        "committed": 790,
+        "distinct_processed": 790,
+        "processed_rows": 790,
+        "lost": 0,
+        "duplicates": 0
+      },
+      "caughtUpMsAfterRedisBack": 19009,
+      "invariants": {
+        "I1_more_than_one_valid_bid": 0,
+        "I2_price_or_leader_mismatch": 0,
+        "I4_bid_outbox_mismatch": 0,
+        "I5_outbox_pending": 0,
+        "bid_count": 790
+      },
+      "cache": {
+        "checked": 0,
+        "mismatched": 0
+      }
+    },
+    {
+      "flags": {
+        "IDEMPOTENCY_ENABLED": "false",
+        "EVENT_PUBLISH_MODE": "outbox"
+      },
+      "window": {
+        "total": 200,
+        "codes": {
+          "201": 198,
+          "400": 2
+        },
+        "failRate": 0
+      },
+      "beforeOutage": {
+        "codes": {
+          "201": 198,
+          "400": 2
+        }
+      },
+      "all": {
+        "total": 800,
+        "codes": {
+          "201": 792,
+          "400": 8
+        },
+        "rate409": 0,
+        "rate400": 0.01,
+        "serverFailRate": 0,
+        "p50": 11.094499999657273,
+        "p95": 17.910300000105053,
+        "p99": 26.751199999824166,
+        "p95All": 17.910300000105053
+      },
+      "loss": {
+        "committed": 792,
+        "distinct_processed": 792,
+        "processed_rows": 792,
+        "lost": 0,
+        "duplicates": 0
+      },
+      "caughtUpMsAfterRedisBack": 19078,
+      "invariants": {
+        "I1_more_than_one_valid_bid": 0,
+        "I2_price_or_leader_mismatch": 0,
+        "I4_bid_outbox_mismatch": 0,
+        "I5_outbox_pending": 0,
+        "bid_count": 792
+      },
+      "cache": {
+        "checked": 0,
+        "mismatched": 0
+      }
+    },
+    {
+      "flags": {
+        "IDEMPOTENCY_ENABLED": "false",
+        "EVENT_PUBLISH_MODE": "outbox"
+      },
+      "window": {
+        "total": 200,
+        "codes": {
+          "201": 198,
+          "400": 2
+        },
+        "failRate": 0
+      },
+      "beforeOutage": {
+        "codes": {
+          "201": 196,
+          "400": 4
+        }
+      },
+      "all": {
+        "total": 800,
+        "codes": {
+          "201": 791,
+          "400": 9
+        },
+        "rate409": 0,
+        "rate400": 0.01125,
+        "serverFailRate": 0,
+        "p50": 11.056600000709295,
+        "p95": 18.64269999973476,
+        "p99": 29.19620000012219,
+        "p95All": 18.64269999973476
+      },
+      "loss": {
+        "committed": 791,
+        "distinct_processed": 791,
+        "processed_rows": 791,
+        "lost": 0,
+        "duplicates": 0
+      },
+      "caughtUpMsAfterRedisBack": 19048,
+      "invariants": {
+        "I1_more_than_one_valid_bid": 0,
+        "I2_price_or_leader_mismatch": 0,
+        "I4_bid_outbox_mismatch": 0,
+        "I5_outbox_pending": 0,
+        "bid_count": 791
+      },
+      "cache": {
+        "checked": 0,
+        "mismatched": 0
+      }
+    }
+  ],
+  "idem_off_direct": [
+    {
+      "flags": {
+        "IDEMPOTENCY_ENABLED": "false",
+        "EVENT_PUBLISH_MODE": "direct"
+      },
+      "window": {
+        "total": 200,
+        "codes": {
+          "201": 196,
+          "400": 4
+        },
+        "failRate": 0
+      },
+      "beforeOutage": {
+        "codes": {
+          "201": 198,
+          "400": 2
+        }
+      },
+      "all": {
+        "total": 800,
+        "codes": {
+          "201": 789,
+          "400": 11
+        },
+        "rate409": 0,
+        "rate400": 0.01375,
+        "serverFailRate": 0,
+        "p50": 11.4515999997966,
+        "p95": 17.499499999918044,
+        "p99": 28.478800000157207,
+        "p95All": 17.385800000280142
+      },
+      "loss": {
+        "committed": 789,
+        "distinct_processed": 566,
+        "processed_rows": 566,
+        "lost": 223,
+        "duplicates": 0
+      },
+      "caughtUpMsAfterRedisBack": null,
+      "invariants": {
+        "I1_more_than_one_valid_bid": 0,
+        "I2_price_or_leader_mismatch": 0,
+        "I4_bid_outbox_mismatch": 789,
+        "I5_outbox_pending": 0,
+        "bid_count": 789
+      },
+      "cache": {
+        "checked": 0,
+        "mismatched": 0
+      }
+    },
+    {
+      "flags": {
+        "IDEMPOTENCY_ENABLED": "false",
+        "EVENT_PUBLISH_MODE": "direct"
+      },
+      "window": {
+        "total": 200,
+        "codes": {
+          "201": 197,
+          "400": 3
+        },
+        "failRate": 0
+      },
+      "beforeOutage": {
+        "codes": {
+          "201": 199,
+          "400": 1
+        }
+      },
+      "all": {
+        "total": 800,
+        "codes": {
+          "201": 795,
+          "400": 5
+        },
+        "rate409": 0,
+        "rate400": 0.00625,
+        "serverFailRate": 0,
+        "p50": 11.156299999915063,
+        "p95": 17.70369999995455,
+        "p99": 24.493600000161678,
+        "p95All": 17.70369999995455
+      },
+      "loss": {
+        "committed": 795,
+        "distinct_processed": 572,
+        "processed_rows": 572,
+        "lost": 223,
+        "duplicates": 0
+      },
+      "caughtUpMsAfterRedisBack": null,
+      "invariants": {
+        "I1_more_than_one_valid_bid": 0,
+        "I2_price_or_leader_mismatch": 0,
+        "I4_bid_outbox_mismatch": 795,
+        "I5_outbox_pending": 0,
+        "bid_count": 795
+      },
+      "cache": {
+        "checked": 0,
+        "mismatched": 0
+      }
+    },
+    {
+      "flags": {
+        "IDEMPOTENCY_ENABLED": "false",
+        "EVENT_PUBLISH_MODE": "direct"
+      },
+      "window": {
+        "total": 200,
+        "codes": {
+          "201": 198,
+          "400": 2
+        },
+        "failRate": 0
+      },
+      "beforeOutage": {
+        "codes": {
+          "201": 200
+        }
+      },
+      "all": {
+        "total": 800,
+        "codes": {
+          "201": 796,
+          "400": 4
+        },
+        "rate409": 0,
+        "rate400": 0.005,
+        "serverFailRate": 0,
+        "p50": 11.216200000606477,
+        "p95": 17.096600000746548,
+        "p99": 26.073900000192225,
+        "p95All": 17.069600000046194
+      },
+      "loss": {
+        "committed": 796,
+        "distinct_processed": 571,
+        "processed_rows": 571,
+        "lost": 225,
+        "duplicates": 0
+      },
+      "caughtUpMsAfterRedisBack": null,
+      "invariants": {
+        "I1_more_than_one_valid_bid": 0,
+        "I2_price_or_leader_mismatch": 0,
+        "I4_bid_outbox_mismatch": 796,
+        "I5_outbox_pending": 0,
+        "bid_count": 796
+      },
+      "cache": {
+        "checked": 0,
+        "mismatched": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,538 @@
+{
+  "cache_on": [
+    {
+      "flags": {
+        "CACHE_ENABLED": "true"
+      },
+      "steps": [
+        {
+          "rps": 50,
+          "sent": 750,
+          "achievedRps": 50,
+          "p50": 3.29839999997057,
+          "p95": 4.798000000184402,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 18,
+          "redisHitRatio": 0.9920948616600791
+        },
+        {
+          "rps": 100,
+          "sent": 1500,
+          "achievedRps": 100,
+          "p50": 2.9231000000145286,
+          "p95": 4.338800000026822,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 18,
+          "redisHitRatio": 0.9940515532055518
+        },
+        {
+          "rps": 200,
+          "sent": 3000,
+          "achievedRps": 200,
+          "p50": 2.9470999999903142,
+          "p95": 4.576800000155345,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 18,
+          "redisHitRatio": 0.9980059820538385
+        },
+        {
+          "rps": 400,
+          "sent": 6000,
+          "achievedRps": 400,
+          "p50": 3.085399999981746,
+          "p95": 5.412899999879301,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 18,
+          "redisHitRatio": 0.9990016638935109
+        },
+        {
+          "rps": 600,
+          "sent": 9000,
+          "achievedRps": 600,
+          "p50": 3.146500000031665,
+          "p95": 7.804400000022724,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 17.8,
+          "redisHitRatio": 0.9993339993339994
+        },
+        {
+          "rps": 800,
+          "sent": 12000,
+          "achievedRps": 800,
+          "p50": 2.941700000083074,
+          "p95": 17.0625,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 17.8,
+          "redisHitRatio": 0.9992508116207441
+        },
+        {
+          "rps": 1000,
+          "sent": 15000,
+          "achievedRps": 1000,
+          "p50": 2.8737000001128763,
+          "p95": 64.30650000018068,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 17.6,
+          "redisHitRatio": 0.9996002398560864
+        },
+        {
+          "rps": 1500,
+          "sent": 22500,
+          "achievedRps": 1324,
+          "p50": 65.48160000005737,
+          "p95": 5005.323300000047,
+          "errorRate": 0.11733333333333333,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 14.6,
+          "redisHitRatio": 0.9997087944088526
+        }
+      ],
+      "maxRpsUnder100ms": 1000
+    },
+    {
+      "flags": {
+        "CACHE_ENABLED": "true"
+      },
+      "steps": [
+        {
+          "rps": 50,
+          "sent": 750,
+          "achievedRps": 50,
+          "p50": 3.08420000015758,
+          "p95": 4.593799999915063,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 18,
+          "redisHitRatio": 0.9920948616600791
+        },
+        {
+          "rps": 100,
+          "sent": 1500,
+          "achievedRps": 100,
+          "p50": 2.7260000000242144,
+          "p95": 4.21100000012666,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 18,
+          "redisHitRatio": 0.9960264900662251
+        },
+        {
+          "rps": 200,
+          "sent": 3000,
+          "achievedRps": 200,
+          "p50": 2.7997000000905246,
+          "p95": 4.38219999987632,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 18,
+          "redisHitRatio": 0.9980059820538385
+        },
+        {
+          "rps": 400,
+          "sent": 6000,
+          "achievedRps": 400,
+          "p50": 2.9191000000573695,
+          "p95": 5.155500000109896,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 18,
+          "redisHitRatio": 0.9985032429735573
+        },
+        {
+          "rps": 600,
+          "sent": 9000,
+          "achievedRps": 600,
+          "p50": 3.0535999999847263,
+          "p95": 6.715799999888986,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 18,
+          "redisHitRatio": 0.9993339993339994
+        },
+        {
+          "rps": 800,
+          "sent": 12000,
+          "achievedRps": 800,
+          "p50": 2.6657000000122935,
+          "p95": 7.656299999915063,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 18,
+          "redisHitRatio": 0.9995004163197335
+        },
+        {
+          "rps": 1000,
+          "sent": 15000,
+          "achievedRps": 1000,
+          "p50": 2.1480000000447035,
+          "p95": 12.147600000025705,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 18,
+          "redisHitRatio": 0.9996002398560864
+        },
+        {
+          "rps": 1500,
+          "sent": 22500,
+          "achievedRps": 1500,
+          "p50": 3.030100000090897,
+          "p95": 49.32119999988936,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 17.8,
+          "redisHitRatio": 0.9997334399573504
+        },
+        {
+          "rps": 2000,
+          "sent": 30000,
+          "achievedRps": 1759.7333333333333,
+          "p50": 129.30019999993965,
+          "p95": 5007.176900000079,
+          "errorRate": 0.12013333333333333,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 16.6,
+          "redisHitRatio": 0.9996072971332691
+        }
+      ],
+      "maxRpsUnder100ms": 1500
+    },
+    {
+      "flags": {
+        "CACHE_ENABLED": "true"
+      },
+      "steps": [
+        {
+          "rps": 50,
+          "sent": 750,
+          "achievedRps": 50,
+          "p50": 3.4201000002212822,
+          "p95": 5.053499999921769,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 18,
+          "redisHitRatio": 0.9920948616600791
+        },
+        {
+          "rps": 100,
+          "sent": 1500,
+          "achievedRps": 100,
+          "p50": 3.3113000001758337,
+          "p95": 5.411899999715388,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 18,
+          "redisHitRatio": 0.9960264900662251
+        },
+        {
+          "rps": 200,
+          "sent": 3000,
+          "achievedRps": 200,
+          "p50": 3.115999999921769,
+          "p95": 5.27309999987483,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 18,
+          "redisHitRatio": 0.9980059820538385
+        },
+        {
+          "rps": 400,
+          "sent": 6000,
+          "achievedRps": 400,
+          "p50": 3.096399999689311,
+          "p95": 6.042799999937415,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 18,
+          "redisHitRatio": 0.9985032429735573
+        },
+        {
+          "rps": 600,
+          "sent": 9000,
+          "achievedRps": 600,
+          "p50": 3.066199999768287,
+          "p95": 9.648199999704957,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 18,
+          "redisHitRatio": 0.9993339993339994
+        },
+        {
+          "rps": 800,
+          "sent": 12000,
+          "achievedRps": 800,
+          "p50": 2.725099999923259,
+          "p95": 11.61159999994561,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 18,
+          "redisHitRatio": 0.9995004163197335
+        },
+        {
+          "rps": 1000,
+          "sent": 15000,
+          "achievedRps": 1000,
+          "p50": 5.691800000146031,
+          "p95": 125.16459999978542,
+          "errorRate": 0,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 17,
+          "redisHitRatio": 0.9996002398560864
+        },
+        {
+          "rps": 1500,
+          "sent": 22500,
+          "achievedRps": 1480.6,
+          "p50": 42.09640000015497,
+          "p95": 161.90570000000298,
+          "errorRate": 0.012933333333333333,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 16,
+          "redisHitRatio": 0.9997334399573504
+        },
+        {
+          "rps": 2000,
+          "sent": 30000,
+          "achievedRps": 1555.8666666666666,
+          "p50": 125.52229999983683,
+          "p95": 5047.595600000117,
+          "errorRate": 0.22206666666666666,
+          "detailQueriesPerSec": 0,
+          "allQueriesPerSec": 16.6,
+          "redisHitRatio": 0.9996349032493611
+        }
+      ],
+      "maxRpsUnder100ms": 800
+    }
+  ],
+  "cache_off": [
+    {
+      "flags": {
+        "CACHE_ENABLED": "false"
+      },
+      "steps": [
+        {
+          "rps": 50,
+          "sent": 750,
+          "achievedRps": 50,
+          "p50": 4.978400000138208,
+          "p95": 7.603399999905378,
+          "errorRate": 0,
+          "detailQueriesPerSec": 50,
+          "allQueriesPerSec": 118,
+          "redisHitRatio": 0.3333333333333333
+        },
+        {
+          "rps": 100,
+          "sent": 1500,
+          "achievedRps": 100,
+          "p50": 4.325699999928474,
+          "p95": 6.996499999891967,
+          "errorRate": 0,
+          "detailQueriesPerSec": 100,
+          "allQueriesPerSec": 218,
+          "redisHitRatio": 0.3076923076923077
+        },
+        {
+          "rps": 200,
+          "sent": 3000,
+          "achievedRps": 200,
+          "p50": 3.9505000000353903,
+          "p95": 10.10149999987334,
+          "errorRate": 0,
+          "detailQueriesPerSec": 200,
+          "allQueriesPerSec": 418,
+          "redisHitRatio": 0.3333333333333333
+        },
+        {
+          "rps": 400,
+          "sent": 6000,
+          "achievedRps": 400,
+          "p50": 3.45519999996759,
+          "p95": 39.780499999877065,
+          "errorRate": 0,
+          "detailQueriesPerSec": 400,
+          "allQueriesPerSec": 818,
+          "redisHitRatio": 0.3076923076923077
+        },
+        {
+          "rps": 600,
+          "sent": 9000,
+          "achievedRps": 600,
+          "p50": 7.510800000047311,
+          "p95": 277.19879999989644,
+          "errorRate": 0,
+          "detailQueriesPerSec": 600,
+          "allQueriesPerSec": 1217.8,
+          "redisHitRatio": 0.3333333333333333
+        },
+        {
+          "rps": 800,
+          "sent": 12000,
+          "achievedRps": 551.9333333333333,
+          "p50": 1460.7712000000756,
+          "p95": 5004.164600000018,
+          "errorRate": 0.3100833333333333,
+          "detailQueriesPerSec": 661.8666666666667,
+          "allQueriesPerSec": 1335.9333333333334,
+          "redisHitRatio": 0.3076923076923077
+        }
+      ],
+      "maxRpsUnder100ms": 400
+    },
+    {
+      "flags": {
+        "CACHE_ENABLED": "false"
+      },
+      "steps": [
+        {
+          "rps": 50,
+          "sent": 750,
+          "achievedRps": 50,
+          "p50": 5.236299999989569,
+          "p95": 7.763099999865517,
+          "errorRate": 0,
+          "detailQueriesPerSec": 50,
+          "allQueriesPerSec": 118,
+          "redisHitRatio": 0.3333333333333333
+        },
+        {
+          "rps": 100,
+          "sent": 1500,
+          "achievedRps": 100,
+          "p50": 4.354100000113249,
+          "p95": 7.294499999843538,
+          "errorRate": 0,
+          "detailQueriesPerSec": 100,
+          "allQueriesPerSec": 218,
+          "redisHitRatio": 0.3076923076923077
+        },
+        {
+          "rps": 200,
+          "sent": 3000,
+          "achievedRps": 200,
+          "p50": 3.9106000000610948,
+          "p95": 8.56859999988228,
+          "errorRate": 0,
+          "detailQueriesPerSec": 200,
+          "allQueriesPerSec": 418,
+          "redisHitRatio": 0.3333333333333333
+        },
+        {
+          "rps": 400,
+          "sent": 6000,
+          "achievedRps": 400,
+          "p50": 3.5464000003412366,
+          "p95": 46.02820000005886,
+          "errorRate": 0,
+          "detailQueriesPerSec": 400,
+          "allQueriesPerSec": 818,
+          "redisHitRatio": 0.4
+        },
+        {
+          "rps": 600,
+          "sent": 9000,
+          "achievedRps": 600,
+          "p50": 3.6856999997980893,
+          "p95": 109.22360000014305,
+          "errorRate": 0,
+          "detailQueriesPerSec": 600,
+          "allQueriesPerSec": 1217.8,
+          "redisHitRatio": 0.3333333333333333
+        },
+        {
+          "rps": 800,
+          "sent": 12000,
+          "achievedRps": 476,
+          "p50": 1567.2549999998882,
+          "p95": 5008.094299999997,
+          "errorRate": 0.405,
+          "detailQueriesPerSec": 584.8666666666667,
+          "allQueriesPerSec": 1181.3333333333333,
+          "redisHitRatio": 0.3076923076923077
+        }
+      ],
+      "maxRpsUnder100ms": 400
+    },
+    {
+      "flags": {
+        "CACHE_ENABLED": "false"
+      },
+      "steps": [
+        {
+          "rps": 50,
+          "sent": 750,
+          "achievedRps": 50,
+          "p50": 5.745400000363588,
+          "p95": 8.947099999990314,
+          "errorRate": 0,
+          "detailQueriesPerSec": 50,
+          "allQueriesPerSec": 118,
+          "redisHitRatio": 0.3333333333333333
+        },
+        {
+          "rps": 100,
+          "sent": 1500,
+          "achievedRps": 100,
+          "p50": 5.397499999962747,
+          "p95": 10.414499999955297,
+          "errorRate": 0,
+          "detailQueriesPerSec": 100,
+          "allQueriesPerSec": 218,
+          "redisHitRatio": 0.3076923076923077
+        },
+        {
+          "rps": 200,
+          "sent": 3000,
+          "achievedRps": 200,
+          "p50": 4.670700000133365,
+          "p95": 13.490100000053644,
+          "errorRate": 0,
+          "detailQueriesPerSec": 200,
+          "allQueriesPerSec": 417.8,
+          "redisHitRatio": 0.3333333333333333
+        },
+        {
+          "rps": 400,
+          "sent": 6000,
+          "achievedRps": 400,
+          "p50": 4.69150000018999,
+          "p95": 184.4472000002861,
+          "errorRate": 0,
+          "detailQueriesPerSec": 400,
+          "allQueriesPerSec": 817.8,
+          "redisHitRatio": 0.4
+        },
+        {
+          "rps": 600,
+          "sent": 9000,
+          "achievedRps": 600,
+          "p50": 936.0327000003308,
+          "p95": 1769.8640000000596,
+          "errorRate": 0,
+          "detailQueriesPerSec": 600,
+          "allQueriesPerSec": 1211.6,
+          "redisHitRatio": 0.3333333333333333
+        },
+        {
+          "rps": 800,
+          "sent": 12000,
+          "achievedRps": 492.4,
+          "p50": 1920.9605999998748,
+          "p95": 5005.862399999984,
+          "errorRate": 0.3845,
+          "detailQueriesPerSec": 613.2,
+          "allQueriesPerSec": 1236.3333333333333,
+          "redisHitRatio": 0.3125
+        }
+      ],
+      "maxRpsUnder100ms": 200
+    }
+  ]
+}

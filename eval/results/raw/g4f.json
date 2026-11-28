@@ -1,0 +1,84 @@
+{
+  "trials": [
+    {
+      "auctionId": "582118ae-a8c1-444c-af93-ca44d0c09c32",
+      "acceptStatus": 201,
+      "dbLeaderIsRunnerUp": true,
+      "viewBefore": {
+        "winnerName": "Nguoi D** G** 3*",
+        "currentBid": 1010000,
+        "status": "ENDED"
+      },
+      "viewAfter": {
+        "winnerName": "Nguoi D** G** 3*",
+        "currentBid": 1000000,
+        "status": "ENDED"
+      },
+      "staleMs": 212788
+    },
+    {
+      "auctionId": "c57e2c2b-5b80-4427-b91a-baba0a7d1691",
+      "acceptStatus": 201,
+      "dbLeaderIsRunnerUp": true,
+      "viewBefore": {
+        "winnerName": "Nguoi D** G** 3*",
+        "currentBid": 1010000,
+        "status": "ENDED"
+      },
+      "viewAfter": {
+        "winnerName": "Nguoi D** G** 3*",
+        "currentBid": 1000000,
+        "status": "ENDED"
+      },
+      "staleMs": 213769
+    },
+    {
+      "auctionId": "11592c76-df25-46db-99bf-4a021e4795cf",
+      "acceptStatus": 201,
+      "dbLeaderIsRunnerUp": true,
+      "viewBefore": {
+        "winnerName": "Nguoi D** G** 4*",
+        "currentBid": 1010000,
+        "status": "ENDED"
+      },
+      "viewAfter": {
+        "winnerName": "Nguoi D** G** 4*",
+        "currentBid": 1000000,
+        "status": "ENDED"
+      },
+      "staleMs": 212754
+    },
+    {
+      "auctionId": "d2a48c2a-28d5-4aa8-9ef5-dfdff731e38e",
+      "acceptStatus": 201,
+      "dbLeaderIsRunnerUp": true,
+      "viewBefore": {
+        "winnerName": "Nguoi D** G** 4*",
+        "currentBid": 1010000,
+        "status": "ENDED"
+      },
+      "viewAfter": {
+        "winnerName": "Nguoi D** G** 4*",
+        "currentBid": 1000000,
+        "status": "ENDED"
+      },
+      "staleMs": 213780
+    },
+    {
+      "auctionId": "e38d7773-5237-4236-9adf-cbf79949aedf",
+      "acceptStatus": 201,
+      "dbLeaderIsRunnerUp": true,
+      "viewBefore": {
+        "winnerName": "Nguoi D** G** 4*",
+        "currentBid": 1010000,
+        "status": "ENDED"
+      },
+      "viewAfter": {
+        "winnerName": "Nguoi D** G** 4*",
+        "currentBid": 1000000,
+        "status": "ENDED"
+      },
+      "staleMs": 212754
+    }
+  ]
+}

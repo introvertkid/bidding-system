@@ -1,0 +1,301 @@
+{
+  "flags": {
+    "EVENT_PUBLISH_MODE": "outbox"
+  },
+  "trials": 30,
+  "stillLostAfter35s": 0,
+  "retryAfterMs": null,
+  "committed": 30,
+  "lost": 1,
+  "processedAfterReadyMs": {
+    "median": 34,
+    "min": -3725,
+    "max": 200
+  },
+  "restartMs": {
+    "median": 3467,
+    "min": 3243,
+    "max": 3785
+  },
+  "retryCodes": null,
+  "retryMessages": null,
+  "invariants": {
+    "I1_more_than_one_valid_bid": 0,
+    "I2_price_or_leader_mismatch": 0,
+    "I4_bid_outbox_mismatch": 0,
+    "I5_outbox_pending": 0,
+    "bid_count": 30
+  },
+  "detail": [
+    {
+      "bidId": "98afc0e2-19bf-42cf-9e28-db016123ce6b",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 89,
+      "restartMs": 3554,
+      "retry": null
+    },
+    {
+      "bidId": "2008192d-944d-4da4-90cf-4779f424df60",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": -3725,
+      "restartMs": 3784,
+      "retry": null
+    },
+    {
+      "bidId": "af02bb91-201b-4477-b2d5-a0838e79f110",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 78,
+      "restartMs": 3785,
+      "retry": null
+    },
+    {
+      "bidId": "19f4f0b0-2186-4aa9-abbe-5ead8bab982e",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": -3382,
+      "restartMs": 3439,
+      "retry": null
+    },
+    {
+      "bidId": "bb81c9ee-899c-4d92-8c3f-00fa04c52e98",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": -3403,
+      "restartMs": 3463,
+      "retry": null
+    },
+    {
+      "bidId": "48240afa-617f-46ca-a6c4-8c8d92773b31",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 168,
+      "restartMs": 3467,
+      "retry": null
+    },
+    {
+      "bidId": "15e4b0b5-c4be-4723-9b6f-a4688bb716a1",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 42,
+      "restartMs": 3437,
+      "retry": null
+    },
+    {
+      "bidId": "b7d5d710-45d9-4e11-8725-d1178f3651de",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 68,
+      "restartMs": 3439,
+      "retry": null
+    },
+    {
+      "bidId": "c38b3e04-aa2c-4031-a3f7-5deeb86aebd8",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 43,
+      "restartMs": 3497,
+      "retry": null
+    },
+    {
+      "bidId": "04196545-6bd4-498d-a12c-a28d1670dcdd",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 113,
+      "restartMs": 3493,
+      "retry": null
+    },
+    {
+      "bidId": "98146655-eba1-4aa6-9f2e-8630ac201021",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 21,
+      "restartMs": 3481,
+      "retry": null
+    },
+    {
+      "bidId": "5f359de6-678f-4657-b5b8-0bd95b8772a5",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 65,
+      "restartMs": 3566,
+      "retry": null
+    },
+    {
+      "bidId": "28972baf-30b5-4621-816a-bc19c9fb4028",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 24,
+      "restartMs": 3486,
+      "retry": null
+    },
+    {
+      "bidId": "d08e0f93-ac56-484f-a012-b809e6cf3b9b",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": -3,
+      "restartMs": 3680,
+      "retry": null
+    },
+    {
+      "bidId": "b156ff87-91ae-4ac0-96d4-990203bbba08",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 34,
+      "restartMs": 3499,
+      "retry": null
+    },
+    {
+      "bidId": "326b363f-e7ef-4400-932c-f6740be83978",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 23,
+      "restartMs": 3459,
+      "retry": null
+    },
+    {
+      "bidId": "d73d8338-7b45-44a5-977f-c86a153527cd",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 24,
+      "restartMs": 3551,
+      "retry": null
+    },
+    {
+      "bidId": "20f3786b-4300-40c2-a95c-4f2815b21fa1",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 55,
+      "restartMs": 3473,
+      "retry": null
+    },
+    {
+      "bidId": "83e89b08-07d2-4bd3-82e1-3b9e6cefce5c",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 76,
+      "restartMs": 3482,
+      "retry": null
+    },
+    {
+      "bidId": "3f698d35-aad8-4e65-ab5d-dc8454f4444b",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": -3388,
+      "restartMs": 3439,
+      "retry": null
+    },
+    {
+      "bidId": "48e68f90-79fd-43ab-bc1f-801f668af887",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": false,
+      "processedAfterReadyMs": null,
+      "restartMs": 3461,
+      "retry": null
+    },
+    {
+      "bidId": "aadaf383-ec38-4864-a0c0-be79abd8944e",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 157,
+      "restartMs": 3474,
+      "retry": null
+    },
+    {
+      "bidId": "f0ffeb8a-0f44-4007-8d04-67fc0b58338e",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 176,
+      "restartMs": 3243,
+      "retry": null
+    },
+    {
+      "bidId": "f70ced10-557b-4273-8b85-f808343fd61a",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 25,
+      "restartMs": 3453,
+      "retry": null
+    },
+    {
+      "bidId": "d904dc30-5846-43f0-a318-2e45b5defb34",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 118,
+      "restartMs": 3450,
+      "retry": null
+    },
+    {
+      "bidId": "64e6dbb0-b055-4589-8e52-e5419f9f6d67",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 22,
+      "restartMs": 3429,
+      "retry": null
+    },
+    {
+      "bidId": "01b44903-ba1a-4520-95ea-66735a271c8c",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 31,
+      "restartMs": 3454,
+      "retry": null
+    },
+    {
+      "bidId": "6534f87f-793b-415e-8e7f-040a4827a544",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 20,
+      "restartMs": 3447,
+      "retry": null
+    },
+    {
+      "bidId": "f47fe081-cadc-474b-b0c6-2644cb8bee40",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 200,
+      "restartMs": 3273,
+      "retry": null
+    },
+    {
+      "bidId": "06ea3a39-3cf7-44aa-8ba7-92e9dcf268c3",
+      "firstResponse": "neterr",
+      "committed": true,
+      "eventProcessed": true,
+      "processedAfterReadyMs": 21,
+      "restartMs": 3468,
+      "retry": null
+    }
+  ]
+}
