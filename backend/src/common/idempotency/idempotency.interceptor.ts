@@ -14,6 +14,7 @@ import { Request, Response } from 'express';
 import { Redis } from 'ioredis';
 import { createHash } from 'node:crypto';
 import { catchError, from, mergeMap, Observable, of, throwError } from 'rxjs';
+import { evalFlags } from '../eval/eval-flags';
 import { REDIS_CLIENT } from '../redis/redis.module';
 
 export const IDEMPOTENCY_KEY_HEADER = 'idempotency-key';
@@ -49,6 +50,9 @@ export class IdempotencyInterceptor implements NestInterceptor {
     context: ExecutionContext,
     next: CallHandler,
   ): Promise<Observable<unknown>> {
+    // Đánh giá GP2 (IDEMPOTENCY_ENABLED=false): bỏ qua hoàn toàn
+    if (!evalFlags.idempotencyEnabled()) return next.handle();
+
     const http = context.switchToHttp();
     const request = http.getRequest<Request & { user?: { id?: string } }>();
     const response = http.getResponse<Response>();

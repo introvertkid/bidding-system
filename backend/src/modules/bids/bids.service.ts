@@ -3,18 +3,28 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
+import { getQueueToken } from '@nestjs/bullmq';
 import { InjectRepository } from '@nestjs/typeorm';
+import { Queue } from 'bullmq';
 import { randomUUID } from 'node:crypto';
 import { DataSource, Repository } from 'typeorm';
 import { getCorrelationId } from '../../common/correlation-id/correlation-id.context';
+import { crashNow, evalFlags } from '../../common/eval/eval-flags';
 import { maskName } from '../../common/utils/mask-name';
 import { getMinNextBid, getViewStatus } from '../auctions/auction-view';
 import { Auction, AuctionStatus } from '../auctions/entities/auction.entity';
 import { OutboxEvent } from '../outbox/entities/outbox-event.entity';
-import { BID_PLACED_EVENT, BidPlacedPayload } from '../outbox/outbox.constants';
+import {
+  AUCTION_EVENTS_QUEUE,
+  AuctionEventJob,
+  BID_PLACED_EVENT,
+  BidPlacedPayload,
+} from '../outbox/outbox.constants';
 import { AccountStatus, User } from '../users/entities/user.entity';
 import { Bid, BidStatus } from './entities/bid.entity';
 
@@ -23,13 +33,19 @@ const ANTI_SNIPER_WINDOW_MS = 60 * 1000;
 
 @Injectable()
 export class BidsService {
+  private readonly logger = new Logger(BidsService.name);
+
   constructor(
     private dataSource: DataSource,
     @InjectRepository(Bid)
     private bidsRepository: Repository<Bid>,
+    private moduleRef?: ModuleRef,
   ) {}
 
   async placeBid(auctionId: string, bidderId: string, amount: number) {
+    const correlationId = getCorrelationId() ?? randomUUID();
+    const publishMode = evalFlags.eventPublishMode();
+
     const placed = await this.dataSource.transaction(async (manager) => {
       // 1. Kiểm tra trạng thái tài khoản
       const bidder = await manager.findOne(User, { where: { id: bidderId } });
@@ -38,6 +54,14 @@ export class BidsService {
       }
       if (bidder.accountStatus === AccountStatus.BANNED) {
         throw new ForbiddenException('Tài khoản của bạn đã bị khóa');
+      }
+
+      // Đánh giá K0 (BID_LOCK_MODE=pessimistic): xếp hàng chờ khóa hàng auctions.
+      // Câu đọc bên dưới chạy sau khi có khóa nên thấy giá mới nhất, version luôn khớp.
+      if (evalFlags.bidLockMode() === 'pessimistic') {
+        await manager.query('SELECT 1 FROM auctions WHERE id = $1 FOR UPDATE', [
+          auctionId,
+        ]);
       }
 
       // 2. Kiểm tra phiên đấu giá có đang ACTIVE không
@@ -132,25 +156,61 @@ export class BidsService {
           },
         },
       };
-      await manager.save(
-        manager.create(OutboxEvent, {
-          correlationId: getCorrelationId() ?? randomUUID(),
-          aggregateType: 'AUCTION',
-          aggregateId: auctionId,
-          eventType: BID_PLACED_EVENT,
-          payload,
-        }),
-      );
+      // Đánh giá GP3 (EVENT_PUBLISH_MODE=direct): không ghi outbox, publish sau commit
+      if (publishMode === 'outbox') {
+        await manager.save(
+          manager.create(OutboxEvent, {
+            correlationId,
+            aggregateType: 'AUCTION',
+            aggregateId: auctionId,
+            eventType: BID_PLACED_EVENT,
+            payload,
+          }),
+        );
+      }
 
-      return { bid, endTime };
+      return { bid, endTime, payload };
     });
 
-    const { bid, endTime } = placed;
+    const { bid, endTime, payload } = placed;
+
+    // Đánh giá G2d/G3a: chết đúng sau commit, trước khi publish và trước khi lưu kết quả idempotency
+    if (evalFlags.crashAfterBidCommit()) {
+      await crashNow('after_bid_commit');
+    }
+    if (publishMode === 'direct') {
+      await this.publishDirect(bid.id, correlationId, payload);
+    }
+
     return {
       status: 'success',
       message: 'Placed bid successfully',
       data: { bidId: bid.id, amount, endTime, createdAt: bid.createdAt },
     };
+  }
+
+  // Phương án so sánh của GP3: lỗi publish chỉ ghi log, client vẫn nhận 201
+  private async publishDirect(
+    bidId: string,
+    correlationId: string,
+    payload: BidPlacedPayload,
+  ): Promise<void> {
+    try {
+      const queue = this.moduleRef?.get<Queue<AuctionEventJob>>(
+        getQueueToken(AUCTION_EVENTS_QUEUE),
+        { strict: false },
+      );
+      if (!queue) throw new Error('Không tìm thấy queue auction-events');
+      await queue.add(
+        BID_PLACED_EVENT,
+        { correlationId, payload },
+        { jobId: bidId },
+      );
+    } catch (err) {
+      this.logger.error(
+        `Publish trực tiếp bid ${bidId} thất bại: ${String(err)}`,
+      );
+    }
   }
 
   async findByAuction(auctionId: string) {

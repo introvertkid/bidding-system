@@ -1,4 +1,5 @@
 import { ConflictException } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 import { DataSource, Repository } from 'typeorm';
 import { correlationStore } from '../../common/correlation-id/correlation-id.context';
 import { Auction, AuctionStatus } from '../auctions/entities/auction.entity';
@@ -52,6 +53,7 @@ describe('BidsService.placeBid', () => {
         ...data,
       })),
       countBy: jest.fn().mockResolvedValue(3),
+      query: jest.fn(),
     };
     const dataSource = {
       transaction: jest.fn((work: (m: typeof manager) => Promise<unknown>) =>
@@ -94,5 +96,80 @@ describe('BidsService.placeBid', () => {
     );
 
     expect(outboxWrites()).toHaveLength(0);
+  });
+
+  describe('cờ đánh giá', () => {
+    afterEach(() => {
+      delete process.env.BID_LOCK_MODE;
+      delete process.env.EVENT_PUBLISH_MODE;
+    });
+
+    it('mặc định không khóa hàng auctions', async () => {
+      await service.placeBid('a1', 'u2', 110);
+
+      expect(manager.query).not.toHaveBeenCalled();
+    });
+
+    it('BID_LOCK_MODE=pessimistic khóa hàng auctions trước khi đọc', async () => {
+      process.env.BID_LOCK_MODE = 'pessimistic';
+
+      await service.placeBid('a1', 'u2', 110);
+
+      expect(manager.query).toHaveBeenCalledWith(
+        expect.stringContaining('FOR UPDATE'),
+        ['a1'],
+      );
+      expect(manager.query.mock.invocationCallOrder[0]).toBeLessThan(
+        manager.findOne.mock.invocationCallOrder[1],
+      );
+    });
+
+    it('EVENT_PUBLISH_MODE=direct không ghi outbox, đẩy job sau commit với jobId = bidId', async () => {
+      process.env.EVENT_PUBLISH_MODE = 'direct';
+      const queue = { add: jest.fn().mockResolvedValue({}) };
+      const moduleRef = { get: jest.fn(() => queue) };
+      const dataSource = {
+        transaction: jest.fn((work: (m: typeof manager) => Promise<unknown>) =>
+          work(manager),
+        ),
+      };
+      service = new BidsService(
+        dataSource as unknown as DataSource,
+        {} as Repository<Bid>,
+        moduleRef as unknown as ModuleRef,
+      );
+
+      await service.placeBid('a1', 'u2', 110);
+
+      expect(outboxWrites()).toHaveLength(0);
+      expect(queue.add).toHaveBeenCalledWith(
+        BID_PLACED_EVENT,
+        expect.objectContaining({ payload: expect.anything() }),
+        { jobId: 'bid-1' },
+      );
+    });
+
+    it('EVENT_PUBLISH_MODE=direct publish lỗi thì vẫn trả thành công', async () => {
+      process.env.EVENT_PUBLISH_MODE = 'direct';
+      const moduleRef = {
+        get: jest.fn(() => ({
+          add: jest.fn().mockRejectedValue(new Error('redis down')),
+        })),
+      };
+      const dataSource = {
+        transaction: jest.fn((work: (m: typeof manager) => Promise<unknown>) =>
+          work(manager),
+        ),
+      };
+      service = new BidsService(
+        dataSource as unknown as DataSource,
+        {} as Repository<Bid>,
+        moduleRef as unknown as ModuleRef,
+      );
+
+      await expect(service.placeBid('a1', 'u2', 110)).resolves.toMatchObject({
+        status: 'success',
+      });
+    });
   });
 });
