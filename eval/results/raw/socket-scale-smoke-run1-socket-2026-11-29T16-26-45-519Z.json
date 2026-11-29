@@ -1,0 +1,60 @@
+{
+  "scenario": "socket-scale-smoke",
+  "run": 1,
+  "reason": "duration_completed",
+  "startedAt": "2026-11-29T16:26:45.520Z",
+  "endedAt": "2026-11-29T16:31:46.060Z",
+  "auctionId": "2b5d4186-1cd5-43f5-896e-5b90e67ed7c9",
+  "targetClients": 1000,
+  "durationSeconds": 300,
+  "rampSeconds": 10,
+  "created": 1000,
+  "connectedNow": 1000,
+  "peakConnected": 1000,
+  "initialConnections": 1000,
+  "reconnects": 1000,
+  "disconnects": 1000,
+  "connectionErrors": 1379,
+  "receivedUpdates": 2000,
+  "duplicateUpdates": 0,
+  "invalidUpdates": 0,
+  "outOfOrderUpdates": 0,
+  "streamBackpressure": 1079,
+  "connectedAtEnd": 1000,
+  "initialConnectionRate": 1,
+  "clientsReconnected": 1000,
+  "initialConnectionLatency": {
+    "p50": 4,
+    "p95": 8,
+    "p99": 36
+  },
+  "reconnectLatency": {
+    "p50": 4198,
+    "p95": 7509,
+    "p99": 7760
+  },
+  "distinctBidEvents": 2,
+  "uniqueDeliveries": 2000,
+  "clientsReceivingUpdates": 1000,
+  "streamError": null,
+  "events": [
+    {
+      "bidId": "7ecccb40-9c1a-40d8-89f7-8657efc3e1f5",
+      "totalBids": 4,
+      "currentPrice": 1030000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1795969651281,
+      "lastReceivedAt": 1795969651381,
+      "fanoutSpreadMs": 100
+    },
+    {
+      "bidId": "08604143-5278-4784-825c-6011593dbe7e",
+      "totalBids": 5,
+      "currentPrice": 1040000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1795969717579,
+      "lastReceivedAt": 1795969717650,
+      "fanoutSpreadMs": 71
+    }
+  ]
+}
