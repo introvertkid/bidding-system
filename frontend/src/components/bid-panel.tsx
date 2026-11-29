@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState, type FormEvent } from 'react';
-import { clientApi } from '@/lib/api';
+import { ApiError, clientApi } from '@/lib/api';
 import { useSessionUser } from '@/lib/use-session-user';
 
 const currency = new Intl.NumberFormat('vi-VN', {
@@ -21,6 +21,7 @@ type BidPanelProps = {
 
 type PendingBid = {
   auctionId: string;
+  userId: string;
   amount: number;
   key: string;
 };
@@ -49,16 +50,21 @@ export default function BidPanel({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (submittingRef.current) return;
+    if (submittingRef.current || !user?.id) return;
 
     const bid = Number(amount);
+    const previous = pendingBidRef.current;
+    const isRetry = previous !== null &&
+      previous.auctionId === auctionId &&
+      previous.userId === user.id &&
+      previous.amount === bid;
     let nextError = '';
 
     if (!amount.trim()) {
       nextError = 'Vui lòng nhập giá trả.';
     } else if (!Number.isFinite(bid) || bid <= 0) {
       nextError = 'Giá trả phải lớn hơn 0.';
-    } else if (bid < minNextBid) {
+    } else if (!isRetry && bid < minNextBid) {
       nextError = `Giá trả phải tối thiểu ${currency.format(minNextBid)}.`;
     }
 
@@ -78,10 +84,12 @@ export default function BidPanel({
     if (
       !pendingBid ||
       pendingBid.auctionId !== auctionId ||
+      pendingBid.userId !== user.id ||
       pendingBid.amount !== bid
     ) {
       pendingBid = {
         auctionId,
+        userId: user.id,
         amount: bid,
         key: crypto.randomUUID(),
       };
@@ -114,13 +122,30 @@ export default function BidPanel({
       // Cập nhật dữ liệu server.
       router.refresh();
     } catch (err) {
-      // Giữ lại pendingBidRef để có thể retry
-      // cùng key và cùng payload sau lỗi mạng.
-      setError(
-        err instanceof Error
-          ? err.message
-          : 'Đặt giá thất bại. Vui lòng thử lại.',
-      );
+      if (err instanceof ApiError) {
+        const inProgress = err.status === 409 &&
+          err.message.includes('Yêu cầu đang được xử lý');
+
+        if (err.status === 0 || err.status >= 500 || inProgress) {
+          // Kết quả chưa chắc chắn: giữ nguyên key và payload.
+          setError(inProgress
+            ? 'Yêu cầu đang được xử lý. Vui lòng chờ rồi bấm Đặt giá lại với cùng số tiền.'
+            : 'Chưa xác nhận được kết quả. Khi kết nối ổn định, hãy bấm Đặt giá lại với cùng số tiền.');
+        } else {
+          // Backend đã trả lỗi xác định: thao tác mới cần key mới.
+          pendingBidRef.current = null;
+          if (err.status === 409) {
+            setError('Giá vừa thay đổi. Đang cập nhật giá mới; hãy kiểm tra giá tối thiểu, nhập giá phù hợp và thử lại.');
+            router.refresh();
+          } else {
+            setError(err.message);
+            if (err.status === 400) router.refresh();
+          }
+        }
+      } else {
+        // Không biết request đã commit hay chưa: giữ key.
+        setError('Chưa xác nhận được kết quả. Vui lòng thử lại với cùng số tiền.');
+      }
 
       inputRef.current?.focus();
     } finally {
