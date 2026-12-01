@@ -50,3 +50,7 @@ coverage/
 
 # Ảnh upload của backend
 backend/uploads/
+
+# Large per-event socket streams (>100MB, not suitable for Git)
+eval/results/raw/*-events.jsonl
+eval/results/raw/warmup-last.json

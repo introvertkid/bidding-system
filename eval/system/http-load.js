@@ -50,6 +50,9 @@ const INCLUDE_HISTORY =
 const LOG_BID_EVENTS =
   __ENV.LOG_BID_EVENTS === 'true';
 
+const LOG_TIMING_SAMPLES =
+  __ENV.LOG_TIMING_SAMPLES === 'true';
+
 if (
   !Number.isInteger(VIEWERS) ||
   VIEWERS < 1 ||
@@ -94,6 +97,21 @@ const readRequests = new Counter(
 
 const viewerLatency = new Trend(
   'viewer_read_latency',
+  true,
+);
+
+const auctionDetailLatency = new Trend(
+  'auction_detail_latency',
+  true,
+);
+
+const auctionListLatency = new Trend(
+  'auction_list_latency',
+  true,
+);
+
+const bidHistoryLatency = new Trend(
+  'bid_history_latency',
   true,
 );
 
@@ -194,6 +212,10 @@ function recordSystemError(response) {
 function recordViewerRead(response, endpoint) {
   recordSystemError(response);
 
+  if (LOG_TIMING_SAMPLES) {
+    console.log(`{"t":${Date.now()},"k":"b","d":${response.timings.duration.toFixed(2)}}`);
+  }
+
   readRequests.add(1, {
     endpoint,
   });
@@ -202,6 +224,18 @@ function recordViewerRead(response, endpoint) {
     response.timings.duration,
     { endpoint },
   );
+
+  if (endpoint === 'auction_detail') {
+    auctionDetailLatency.add(response.timings.duration);
+  } else if (endpoint === 'auction_list') {
+    auctionListLatency.add(response.timings.duration);
+  } else if (endpoint === 'bid_history') {
+    bidHistoryLatency.add(response.timings.duration);
+  }
+
+  if (LOG_TIMING_SAMPLES) {
+    console.log(`{"t":${Date.now()},"k":"r","d":${response.timings.duration.toFixed(2)}}`);
+  }
 }
 
 // Each VU has independent local state.
@@ -352,6 +386,10 @@ export function bidder() {
   const responseAtMs = Date.now();
 
   recordSystemError(response);
+
+  if (LOG_TIMING_SAMPLES) {
+    console.log(`{"t":${Date.now()},"k":"b","d":${response.timings.duration.toFixed(2)}}`);
+  }
 
   if (response.status === 201) {
     bidAccepted.add(1);

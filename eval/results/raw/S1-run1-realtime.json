@@ -1,0 +1,35 @@
+{
+  "analyzedAt": "2026-12-01T07:56:24.522Z",
+  "acceptedBidsLogged": 1517,
+  "activeClients": 1000,
+  "expectedDeliveries": 1517000,
+  "actualDeliveries": 1511000,
+  "deliveryRatePercent": 99.6045,
+  "bidsWithZeroDelivery": 6,
+  "duplicateEventsForLoggedBids": 0,
+  "unmatchedSocketBidIds": 0,
+  "latencyMs": {
+    "samples": 1511000,
+    "min": 5,
+    "avg": 152.84,
+    "p50": 126,
+    "p95": 344,
+    "p99": 564,
+    "max": 1044
+  },
+  "socketSummaryMetrics": {
+    "targetClients": 1000,
+    "connectedAtEnd": 1000,
+    "peakConnected": 1000,
+    "receivedUpdates": 1511000,
+    "duplicateUpdates": 0,
+    "outOfOrderUpdates": 0,
+    "distinctBidEvents": 1511
+  },
+  "thresholds": {
+    "deliveryRateTarget": ">= 99.9%",
+    "p95TargetMs": 1000,
+    "deliveryRatePassed": false,
+    "p95Passed": true
+  }
+}

@@ -1,0 +1,14 @@
+# Dự đoán khóa trước – Tải toàn hệ thống (S1–S6) & GP4 G4e
+
+*Thời điểm khóa: 2026-12-01 (trước khi chạy thí nghiệm chính thức trên Docker `eval/docker-compose.eval.yml`).*  
+*Tham chiếu: [docs/evaluation_plan.md](../../docs/evaluation_plan.md) mục 7.4 và mục 9.2.*
+
+| Mã | Dự đoán trước khi chạy | Cơ sở dự đoán |
+|---|---|---|
+| **G4e** | **Chưa đạt** cho `GET /auctions` và/hoặc `GET /auctions/:id/bids` khi có 1.000 người xem đồng thời (p95 có thể vượt 100 ms). | Hai endpoint này chưa đi qua Redis Cache-Aside mà query trực tiếp PostgreSQL (có JOIN/order) trong giới hạn `backend` 1 CPU / 512 MB. |
+| **S1** | Đạt `I1–I5` (0 vi phạm) và tỉ lệ lỗi `system_errors < 1%`. Về p95 đọc (< 100 ms) và p95 bid (< 300 ms) trên 1 CPU / 512 MB với 1.000 người xem + 1.000 Socket.IO + 20 bid/s: có rủi ro vượt ngưỡng p95 do tranh chấp CPU/event loop và 409/retry ở Optimistic Lock. | `auction_detail` đã có cache Redis nhưng `backend` bị giới hạn 1 CPU / 512 MB và chạy chung máy sinh tải; mỗi bid kích hoạt outbox + BullMQ + broadcast tới 1.000 socket. |
+| **S2** | Điểm gãy xảy ra quanh **1.000–3.000 người xem / 20–60 bid/s**. Tài nguyên cạn trước là **CPU backend (1.0 CPU)** kéo theo **Event Loop Lag** và p95 vượt ngưỡng trước khi Postgres pool hoặc Redis cạn. | Giới hạn container `backend` là `cpus: 1.0`, `mem_limit: 512m`, trong khi vừa phục vụ HTTP read/bid, TypeORM, outbox polling 200 ms, vừa fan-out 1.000+ Socket.IO. |
+| **S3** | Tỉ lệ lỗi 5xx < 1%, nhưng trong 30 giây đầu khi 1.000 VU ramp-up trong 10 giây (kèm nạp lần đầu `auction_detail` + `bid_history`), p95 có thể chớm vượt 100 ms rồi hạ xuống sau khi cache ấm. | Lượt truy cập đầu của mỗi VU gọi thêm `GET /auctions/:id/bids` (không có cache) đồng thời với `GET /auctions/:id`. |
+| **S4** | Trong 30 phút chạy ổn định: bộ nhớ RSS của backend ổn định (không rò rỉ tuyến tính), số hàng `outbox_events` tăng tuyến tính vì relay đánh dấu `PROCESSED` chứ chưa xóa, nhưng `PENDING` luôn về 0; p95 5 phút cuối chênh không quá 20% so với 5 phút đầu. | Outbox giữ lịch sử `PROCESSED` nhưng có index trạng thái `PENDING`; Redis key chỉ gồm 1 phiên nóng + idempotency TTL 30s. |
+| **S5** | Tỉ lệ nhận sự kiện `auction_updated` đạt ~100% (>= 99,9%) ở tải R1+R2; p95 từ lúc client nhận HTTP 201 đến lúc socket nhận `auction_updated` khoảng 150–350 ms (đạt ngưỡng < 1.000 ms). | Chu kỳ quét outbox 200 ms (trung bình ~100 ms) + BullMQ worker + Socket.IO broadcast trong cùng mạng Docker nội bộ. |
+| **S6** | Khi `docker compose restart backend` trong lúc có 1.000 socket: đa số client tự reconnect lại thành công theo backoff mặc định của `socket.io-client`; tổng thời gian gián đoạn và nhận lại giá mới nằm trong khoảng vài giây đến ~15 giây. | `socket.io-client` mặc định bật `reconnection: true`, còn NestJS `shutdown` + khởi động lại container mất vài giây. |

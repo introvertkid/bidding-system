@@ -250,6 +250,15 @@ function Get-ContainerStatus {
     return $Result
 }
 
+function Get-BackendRuntimeMetrics {
+    $Uri = "http://127.0.0.1:13300/api/v1/health/metrics?reset=1"
+    $Response = Invoke-RestMethod `
+        -Uri $Uri `
+        -Method Get `
+        -TimeoutSec 3
+    return $Response
+}
+
 function Save-Sample {
     param($Data)
 
@@ -319,6 +328,17 @@ while ($Watch.Elapsed.TotalSeconds -lt $DurationSeconds) {
     catch {
         $Sample["status_error"] =
             $_.Exception.Message
+    }
+
+    try {
+        $Runtime = Get-BackendRuntimeMetrics
+        $Sample["eventLoopLag"] = $Runtime.eventLoopLag
+        $Sample["nodeMemory"] = $Runtime.memory
+    }
+    catch {
+        $Sample["eventLoopLag"] = $null
+        $Sample["nodeMemory"] = $null
+        $Sample["runtime_error"] = $_.Exception.Message
     }
 
     Save-Sample -Data $Sample
