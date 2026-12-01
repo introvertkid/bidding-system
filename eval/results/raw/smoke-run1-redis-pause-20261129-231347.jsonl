@@ -1,0 +1,9 @@
+﻿{"timestamp":"2026-11-29T16:13:47.3215851Z","scenario":"smoke","run":1,"fault":"redis-pause","event":"experiment_started","message":"Fault injection experiment started"}
+{"timestamp":"2026-11-29T16:13:47.9026799Z","scenario":"smoke","run":1,"fault":"redis-pause","event":"baseline_ready","message":"Redis and backend are available"}
+{"timestamp":"2026-11-29T16:13:47.9085872Z","scenario":"smoke","run":1,"fault":"redis-pause","event":"injection_started","message":"pause redis"}
+{"timestamp":"2026-11-29T16:13:48.1937694Z","scenario":"smoke","run":1,"fault":"redis-pause","event":"fault_active","message":"Fault is active"}
+{"timestamp":"2026-11-29T16:13:53.2019640Z","scenario":"smoke","run":1,"fault":"redis-pause","event":"recovery_started","message":"unpause redis"}
+{"timestamp":"2026-11-29T16:13:53.4853653Z","scenario":"smoke","run":1,"fault":"redis-pause","event":"container_restored","message":"Restore command completed"}
+{"timestamp":"2026-11-29T16:13:53.6996681Z","scenario":"smoke","run":1,"fault":"redis-pause","event":"redis_ready","message":"Redis probe: 193.57 ms"}
+{"timestamp":"2026-11-29T16:13:53.7023669Z","scenario":"smoke","run":1,"fault":"redis-pause","event":"backend_ready","message":"Backend probe: 16.41 ms"}
+{"timestamp":"2026-11-29T16:13:53.7135290Z","scenario":"smoke","run":1,"fault":"redis-pause","event":"experiment_completed","message":"Fault injection completed"}

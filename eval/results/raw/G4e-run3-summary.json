@@ -1,0 +1,75 @@
+{
+  "scenario": "G4e",
+  "run": 3,
+  "completedAt": "2026-12-01T07:18:20.920Z",
+  "k6ExitCode": 99,
+  "k6Stats": {
+    "system_errors_rate": 0.20028829375616417,
+    "viewer_read_p95": 14998.61946535,
+    "viewer_read_p99": 15000.30573589,
+    "auction_detail_p95": 13986.7090864,
+    "auction_list_p95": 14999.05442185,
+    "bid_history_p95": 11897.72365815,
+    "bid_latency_p95": 6661.241879200002,
+    "bid_latency_p99": 6982.18214412,
+    "accepted_bid_p95": 5736.0912788000005,
+    "bid_attempts": 325,
+    "bid_accepted": 22,
+    "bid_business_rejected": 303,
+    "bid_unexpected_rejected": 0,
+    "dropped_iterations": 263,
+    "bid_preparation_failed": 113,
+    "viewer_read_requests": 12418
+  },
+  "resourceSummary": {
+    "sampleCount": 11,
+    "backendCpuAvgPct": 101.47,
+    "backendCpuMaxPct": 109.01,
+    "eventLoopLagP95MaxMs": null,
+    "eventLoopLagP95AvgMs": null,
+    "eventLoopLagPeakMs": null,
+    "nodeRssStartMb": null,
+    "nodeRssEndMb": null,
+    "nodeRssMaxMb": null,
+    "pgConnectionsMax": 11,
+    "redisCacheHitAvgPct": 73.32,
+    "topPgQueriesCount": 10
+  },
+  "socketMetrics": null,
+  "socketConnectionLatencyMs": null,
+  "socketReconnectLatencyMs": null,
+  "realtimeAnalysis": null,
+  "restartInfo": null,
+  "invariants": {
+    "checkedAt": "2026-12-01T07:18:20.894Z",
+    "auctionId": "f33ebda2-7d5f-4a12-86e2-4987fc2e8b52",
+    "bidCount": 198,
+    "bidAcceptedExpected": 22,
+    "dbAuction": {
+      "version": 199,
+      "currentPrice": 2970000
+    },
+    "cache": {
+      "key": "cache:auction:f33ebda2-7d5f-4a12-86e2-4987fc2e8b52",
+      "present": true,
+      "version": 199
+    },
+    "invariants": {
+      "I1_more_than_one_valid_bid": 0,
+      "I2_price_or_leader_mismatch": 0,
+      "I3_bid_count_mismatch": 176,
+      "I4_bid_outbox_mismatch": 0,
+      "I5_outbox_pending": 0,
+      "I5_cache_version_mismatch": 0
+    },
+    "totalViolations": 176,
+    "passed": false
+  },
+  "files": {
+    "k6SummaryPath": "E:\\bidding-system\\eval\\results\\raw\\G4e-run3-k6.json",
+    "metricsJsonl": "E:\\bidding-system\\eval\\results\\raw\\G4e-run3-metrics-20261201-141653.jsonl",
+    "socketSummaryPath": null,
+    "socketEventsPath": null,
+    "invariantsPath": "E:\\bidding-system\\eval\\results\\raw\\G4e-run3-invariants.json"
+  }
+}

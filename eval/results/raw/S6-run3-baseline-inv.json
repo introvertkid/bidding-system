@@ -1,0 +1,27 @@
+{
+  "checkedAt": "2026-12-01T07:29:07.772Z",
+  "auctionId": "c2213ffb-5a27-4b14-bece-26c9d441e90e",
+  "bidCount": 169,
+  "baselineBids": 0,
+  "newBidsDuringRun": 169,
+  "bidAcceptedExpected": null,
+  "dbAuction": {
+    "version": 170,
+    "currentPrice": 2680000
+  },
+  "cache": {
+    "key": "cache:auction:c2213ffb-5a27-4b14-bece-26c9d441e90e",
+    "present": true,
+    "version": 170
+  },
+  "invariants": {
+    "I1_more_than_one_valid_bid": 0,
+    "I2_price_or_leader_mismatch": 0,
+    "I3_bid_count_mismatch": null,
+    "I4_bid_outbox_mismatch": 0,
+    "I5_outbox_pending": 0,
+    "I5_cache_version_mismatch": 0
+  },
+  "totalViolations": 0,
+  "passed": true
+}

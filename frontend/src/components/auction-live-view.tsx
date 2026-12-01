@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useRouter } from 'next/navigation';
@@ -146,7 +145,13 @@ export default function AuctionLiveView({
       join();
     }
 
-    socket.on('connect', join);
+    const onConnect = () => {
+      join();
+      // Đồng bộ lại giá và lịch sử bị bỏ lỡ khi mất kết nối.
+      router.refresh();
+    };
+
+    socket.on('connect', onConnect);
     socket.on('auction_updated', onUpdated);
 
     return () => {
@@ -154,10 +159,10 @@ export default function AuctionLiveView({
         auctionId: auction.id,
       });
 
-      socket.off('connect', join);
+      socket.off('connect', onConnect);
       socket.off('auction_updated', onUpdated);
     };
-  }, [auction.id]);
+  }, [auction.id, router]);
 
   // Hiệu ứng nhấp nháy khi giá thay đổi.
   useEffect(() => {

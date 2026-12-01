@@ -1,0 +1,456 @@
+{
+  "scenario": "S2-run1-step3-v1000-b20",
+  "run": 1,
+  "reason": "duration_completed",
+  "startedAt": "2026-12-01T07:38:00.213Z",
+  "endedAt": "2026-12-01T07:39:18.583Z",
+  "auctionId": "116a0e0f-ddff-4dd4-bd91-03a8a453b2dd",
+  "targetClients": 1000,
+  "durationSeconds": 78,
+  "rampSeconds": 10,
+  "created": 1000,
+  "connectedNow": 1000,
+  "peakConnected": 1000,
+  "initialConnections": 1000,
+  "reconnects": 0,
+  "disconnects": 0,
+  "connectionErrors": 0,
+  "receivedUpdates": 46000,
+  "duplicateUpdates": 0,
+  "invalidUpdates": 0,
+  "outOfOrderUpdates": 0,
+  "streamBackpressure": 13721,
+  "connectedAtEnd": 1000,
+  "initialConnectionRate": 1,
+  "clientsReconnected": 0,
+  "initialConnectionLatency": {
+    "p50": 7,
+    "p95": 31,
+    "p99": 106
+  },
+  "reconnectLatency": {
+    "p50": null,
+    "p95": null,
+    "p99": null
+  },
+  "distinctBidEvents": 46,
+  "uniqueDeliveries": 46000,
+  "clientsReceivingUpdates": 1000,
+  "streamError": null,
+  "events": [
+    {
+      "bidId": "1a990487-361e-416f-8670-2e869d57d867",
+      "totalBids": 741,
+      "currentPrice": 8400000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110694891,
+      "lastReceivedAt": 1796110694962,
+      "fanoutSpreadMs": 71
+    },
+    {
+      "bidId": "dbc7ea6e-be7d-40a5-9b19-4090491aaf5e",
+      "totalBids": 742,
+      "currentPrice": 8410000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110695895,
+      "lastReceivedAt": 1796110695979,
+      "fanoutSpreadMs": 84
+    },
+    {
+      "bidId": "e7169311-842e-4a8d-a6df-306ae4e3057b",
+      "totalBids": 743,
+      "currentPrice": 8420000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110697097,
+      "lastReceivedAt": 1796110697244,
+      "fanoutSpreadMs": 147
+    },
+    {
+      "bidId": "49e7c607-a831-4c2f-8ece-71725889ea94",
+      "totalBids": 744,
+      "currentPrice": 8430000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110698607,
+      "lastReceivedAt": 1796110698662,
+      "fanoutSpreadMs": 55
+    },
+    {
+      "bidId": "8d2cb459-cc86-4ed3-9992-1139af2f2364",
+      "totalBids": 745,
+      "currentPrice": 8440000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110699495,
+      "lastReceivedAt": 1796110699544,
+      "fanoutSpreadMs": 49
+    },
+    {
+      "bidId": "95ee0078-8aac-44bc-94f0-42523f3bc4d9",
+      "totalBids": 746,
+      "currentPrice": 8450000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110700553,
+      "lastReceivedAt": 1796110700647,
+      "fanoutSpreadMs": 94
+    },
+    {
+      "bidId": "5420eee7-cd4d-4ab4-8b2f-ae1b0f3a1b96",
+      "totalBids": 747,
+      "currentPrice": 8460000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110701747,
+      "lastReceivedAt": 1796110701809,
+      "fanoutSpreadMs": 62
+    },
+    {
+      "bidId": "6b9647b2-23c7-4f10-940a-de3c755dc977",
+      "totalBids": 748,
+      "currentPrice": 8470000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110703050,
+      "lastReceivedAt": 1796110703255,
+      "fanoutSpreadMs": 205
+    },
+    {
+      "bidId": "20d18d12-9a29-4ff2-8c1c-0c2d611de01e",
+      "totalBids": 749,
+      "currentPrice": 8480000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110704920,
+      "lastReceivedAt": 1796110704987,
+      "fanoutSpreadMs": 67
+    },
+    {
+      "bidId": "2f84d16b-aed7-48e2-a127-008e9305372a",
+      "totalBids": 750,
+      "currentPrice": 8490000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110706500,
+      "lastReceivedAt": 1796110706605,
+      "fanoutSpreadMs": 105
+    },
+    {
+      "bidId": "0f189d1b-7fd6-4f7a-8db4-6ff57b3efdbd",
+      "totalBids": 751,
+      "currentPrice": 8500000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110710141,
+      "lastReceivedAt": 1796110710280,
+      "fanoutSpreadMs": 139
+    },
+    {
+      "bidId": "e64d8f88-2839-40b9-a286-e53464d3434c",
+      "totalBids": 752,
+      "currentPrice": 8510000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110711988,
+      "lastReceivedAt": 1796110712080,
+      "fanoutSpreadMs": 92
+    },
+    {
+      "bidId": "f90ba7dc-2483-4f05-9536-ad7605b1a782",
+      "totalBids": 753,
+      "currentPrice": 8520000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110712426,
+      "lastReceivedAt": 1796110712498,
+      "fanoutSpreadMs": 72
+    },
+    {
+      "bidId": "25c5a9f7-fb1e-4100-a9c4-dea3c01c3774",
+      "totalBids": 754,
+      "currentPrice": 8530000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110712887,
+      "lastReceivedAt": 1796110712994,
+      "fanoutSpreadMs": 107
+    },
+    {
+      "bidId": "c92efd10-2630-49fa-bb94-73849c6e0855",
+      "totalBids": 755,
+      "currentPrice": 8540000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110713299,
+      "lastReceivedAt": 1796110713375,
+      "fanoutSpreadMs": 76
+    },
+    {
+      "bidId": "d11e57b9-0c27-4835-96fa-a584c107328a",
+      "totalBids": 756,
+      "currentPrice": 8550000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110713739,
+      "lastReceivedAt": 1796110713828,
+      "fanoutSpreadMs": 89
+    },
+    {
+      "bidId": "6f7bb663-c723-46bf-b446-410db7a586e0",
+      "totalBids": 757,
+      "currentPrice": 8560000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110714225,
+      "lastReceivedAt": 1796110714313,
+      "fanoutSpreadMs": 88
+    },
+    {
+      "bidId": "7a77c0f0-bd1c-4ebe-9a0c-bd987fe2edd4",
+      "totalBids": 758,
+      "currentPrice": 8570000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110714605,
+      "lastReceivedAt": 1796110714682,
+      "fanoutSpreadMs": 77
+    },
+    {
+      "bidId": "2213016e-a002-477e-8bec-078ab069b9c2",
+      "totalBids": 759,
+      "currentPrice": 8580000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110714982,
+      "lastReceivedAt": 1796110715040,
+      "fanoutSpreadMs": 58
+    },
+    {
+      "bidId": "13e7f528-5c1d-4998-bbe8-e9d271a5c277",
+      "totalBids": 760,
+      "currentPrice": 8590000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110715194,
+      "lastReceivedAt": 1796110715320,
+      "fanoutSpreadMs": 126
+    },
+    {
+      "bidId": "fa01e9da-6145-41c5-8ec8-8b808980c52b",
+      "totalBids": 761,
+      "currentPrice": 8600000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110715769,
+      "lastReceivedAt": 1796110715875,
+      "fanoutSpreadMs": 106
+    },
+    {
+      "bidId": "2b29f5b7-8140-479a-842f-57d7fc9f4ca0",
+      "totalBids": 762,
+      "currentPrice": 8610000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110716108,
+      "lastReceivedAt": 1796110716174,
+      "fanoutSpreadMs": 66
+    },
+    {
+      "bidId": "81cec197-85bb-4c60-b412-c2b94d9d2014",
+      "totalBids": 763,
+      "currentPrice": 8620000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110716307,
+      "lastReceivedAt": 1796110716372,
+      "fanoutSpreadMs": 65
+    },
+    {
+      "bidId": "11892146-a7c7-4aa6-a540-b251eb0d96b2",
+      "totalBids": 764,
+      "currentPrice": 8630000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110716516,
+      "lastReceivedAt": 1796110716582,
+      "fanoutSpreadMs": 66
+    },
+    {
+      "bidId": "f0c4795b-d1fa-4474-9a18-d1996c447d28",
+      "totalBids": 765,
+      "currentPrice": 8640000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110717559,
+      "lastReceivedAt": 1796110717621,
+      "fanoutSpreadMs": 62
+    },
+    {
+      "bidId": "93c6fae9-543b-4b53-a627-5221e5e5d380",
+      "totalBids": 766,
+      "currentPrice": 8650000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110718066,
+      "lastReceivedAt": 1796110718127,
+      "fanoutSpreadMs": 61
+    },
+    {
+      "bidId": "1790306c-88ac-437f-9035-8eb8db7ba000",
+      "totalBids": 767,
+      "currentPrice": 8660000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110718594,
+      "lastReceivedAt": 1796110718663,
+      "fanoutSpreadMs": 69
+    },
+    {
+      "bidId": "edebed0a-c440-4da7-bed5-277b6efb1f69",
+      "totalBids": 768,
+      "currentPrice": 8670000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110719170,
+      "lastReceivedAt": 1796110719242,
+      "fanoutSpreadMs": 72
+    },
+    {
+      "bidId": "ebd100ec-8917-4f3a-b054-43aa5170280b",
+      "totalBids": 769,
+      "currentPrice": 8680000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110721138,
+      "lastReceivedAt": 1796110721233,
+      "fanoutSpreadMs": 95
+    },
+    {
+      "bidId": "d8cee555-ce4f-4446-afa1-997af5dee1a4",
+      "totalBids": 770,
+      "currentPrice": 8690000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110722355,
+      "lastReceivedAt": 1796110722393,
+      "fanoutSpreadMs": 38
+    },
+    {
+      "bidId": "03001ee4-e247-49e3-a1a8-d50db4b5ba83",
+      "totalBids": 771,
+      "currentPrice": 8700000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110723625,
+      "lastReceivedAt": 1796110723681,
+      "fanoutSpreadMs": 56
+    },
+    {
+      "bidId": "70813d69-aa8f-47af-a858-a0ceae49cb7b",
+      "totalBids": 772,
+      "currentPrice": 8710000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110724682,
+      "lastReceivedAt": 1796110724741,
+      "fanoutSpreadMs": 59
+    },
+    {
+      "bidId": "2ee352e7-4770-4051-93a6-fbd807ac4bfe",
+      "totalBids": 773,
+      "currentPrice": 8720000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110726417,
+      "lastReceivedAt": 1796110726495,
+      "fanoutSpreadMs": 78
+    },
+    {
+      "bidId": "aff0b236-a792-4e24-85c8-b8fb8a93a350",
+      "totalBids": 774,
+      "currentPrice": 8730000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110728294,
+      "lastReceivedAt": 1796110728382,
+      "fanoutSpreadMs": 88
+    },
+    {
+      "bidId": "7c2233ff-bbef-498d-abbb-69875e54a0ba",
+      "totalBids": 775,
+      "currentPrice": 8740000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110730430,
+      "lastReceivedAt": 1796110730746,
+      "fanoutSpreadMs": 316
+    },
+    {
+      "bidId": "731f9d1c-18a4-4348-8548-07bd3b53b9d6",
+      "totalBids": 776,
+      "currentPrice": 8750000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110732207,
+      "lastReceivedAt": 1796110732265,
+      "fanoutSpreadMs": 58
+    },
+    {
+      "bidId": "0741657c-cf3e-4b53-8a75-1cf6ce1e9afc",
+      "totalBids": 777,
+      "currentPrice": 8760000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110735735,
+      "lastReceivedAt": 1796110735805,
+      "fanoutSpreadMs": 70
+    },
+    {
+      "bidId": "ac9951ac-b2d3-421a-9002-1c0f059f3943",
+      "totalBids": 778,
+      "currentPrice": 8770000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110739665,
+      "lastReceivedAt": 1796110739723,
+      "fanoutSpreadMs": 58
+    },
+    {
+      "bidId": "0f090002-bbec-485d-8c67-a475fefdc3ee",
+      "totalBids": 779,
+      "currentPrice": 8780000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110742546,
+      "lastReceivedAt": 1796110742586,
+      "fanoutSpreadMs": 40
+    },
+    {
+      "bidId": "97c2c1c8-3b62-45bc-829d-dc900ece1837",
+      "totalBids": 780,
+      "currentPrice": 8790000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110744364,
+      "lastReceivedAt": 1796110744421,
+      "fanoutSpreadMs": 57
+    },
+    {
+      "bidId": "6b785df8-d29e-4095-8c75-0f23e503d963",
+      "totalBids": 781,
+      "currentPrice": 8800000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110745559,
+      "lastReceivedAt": 1796110745636,
+      "fanoutSpreadMs": 77
+    },
+    {
+      "bidId": "1b37f151-d23c-4092-b634-c947efb1532a",
+      "totalBids": 782,
+      "currentPrice": 8810000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110747498,
+      "lastReceivedAt": 1796110747585,
+      "fanoutSpreadMs": 87
+    },
+    {
+      "bidId": "900e3178-a24a-4f40-a0af-2468eb5447fd",
+      "totalBids": 783,
+      "currentPrice": 8820000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110750596,
+      "lastReceivedAt": 1796110750691,
+      "fanoutSpreadMs": 95
+    },
+    {
+      "bidId": "ff97f65c-4d23-429d-9192-48b53f805b8d",
+      "totalBids": 784,
+      "currentPrice": 8830000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110753027,
+      "lastReceivedAt": 1796110753100,
+      "fanoutSpreadMs": 73
+    },
+    {
+      "bidId": "04a77955-5f87-4a68-9f76-aecc610c50b9",
+      "totalBids": 785,
+      "currentPrice": 8840000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110756143,
+      "lastReceivedAt": 1796110756245,
+      "fanoutSpreadMs": 102
+    },
+    {
+      "bidId": "fa0c1c80-09f4-4c64-b706-e3bf15967bc8",
+      "totalBids": 786,
+      "currentPrice": 8850000,
+      "receivedClients": 1000,
+      "firstReceivedAt": 1796110757975,
+      "lastReceivedAt": 1796110758044,
+      "fanoutSpreadMs": 69
+    }
+  ]
+}

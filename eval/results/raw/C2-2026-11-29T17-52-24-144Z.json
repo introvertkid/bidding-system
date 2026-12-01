@@ -1,0 +1,64 @@
+{
+  "scenario": "C2",
+  "auctionId": "7f89735d-081b-4340-a131-d789e1f77a2b",
+  "startedAt": "2026-11-29T17:52:24.144Z",
+  "status": "PASS",
+  "requests": [
+    {
+      "client": "Bidder B",
+      "key": "6c0bbece-5179-4e28-b262-92748c65bef4",
+      "payload": {
+        "amount": 1030000
+      },
+      "arrivedAtMs": 1795974776737,
+      "sentAtMs": 1795974776738,
+      "responseAtMs": 1795974776845,
+      "status": 201,
+      "body": {
+        "status": "success",
+        "message": "Placed bid successfully",
+        "data": {
+          "bidId": "f05ee2b9-604c-4c3f-a3ab-30ed3df36fc5",
+          "amount": 1030000,
+          "endTime": "2026-11-29T19:08:11.069Z",
+          "createdAt": "2026-11-29T17:52:56.795Z"
+        }
+      }
+    },
+    {
+      "client": "Bidder A",
+      "key": "ab196374-350e-4b83-b398-9e181b397931",
+      "payload": {
+        "amount": 1030000
+      },
+      "arrivedAtMs": 1795974776738,
+      "sentAtMs": 1795974776739,
+      "responseAtMs": 1795974776848,
+      "status": 409,
+      "body": {
+        "message": "Giá sản phẩm vừa bị người khác thay đổi. Vui lòng tải lại và thử lại!",
+        "error": "Conflict",
+        "statusCode": 409
+      }
+    }
+  ],
+  "checks": {
+    "differentKeys": true,
+    "sameAmount": true,
+    "realHttp409": true,
+    "winnerUiSuccess": true,
+    "loserUiError": true,
+    "loserPriceUpdated": true,
+    "onlyOneBidCreated": true
+  },
+  "amount": 1030000,
+  "bidCountBefore": 3,
+  "sendTimeDifferenceMs": 1,
+  "winnerMessage": "Đặt giá 1.030.000 ₫ thành công.",
+  "loserMessage": "Giá vừa thay đổi. Đang cập nhật giá mới; hãy kiểm tra giá tối thiểu, nhập giá phù hợp và thử lại.",
+  "minNextBidAfter": 1040000,
+  "bidCountAfter": 4,
+  "winner": "Bidder B",
+  "loser": "Bidder A",
+  "endedAt": "2026-11-29T17:52:57.533Z"
+}

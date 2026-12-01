@@ -1,0 +1,103 @@
+{
+  "scenario": "S6",
+  "run": 2,
+  "completedAt": "2026-12-01T07:28:00.516Z",
+  "k6ExitCode": 99,
+  "k6Stats": {
+    "system_errors_rate": 0.038913362701908955,
+    "viewer_read_p95": 776.5323687999975,
+    "viewer_read_p99": 1646.1677809599983,
+    "auction_detail_p95": 867.1193908999987,
+    "auction_list_p95": null,
+    "bid_history_p95": 12.584804,
+    "bid_latency_p95": 161.20532120000007,
+    "bid_latency_p99": 260.2266825199996,
+    "accepted_bid_p95": 118.78620914999986,
+    "bid_attempts": 649,
+    "bid_accepted": 288,
+    "bid_business_rejected": 360,
+    "bid_unexpected_rejected": 1,
+    "dropped_iterations": 0,
+    "bid_preparation_failed": 51,
+    "viewer_read_requests": 13
+  },
+  "resourceSummary": {
+    "sampleCount": 17,
+    "backendCpuAvgPct": 62.22,
+    "backendCpuMaxPct": 104.35,
+    "eventLoopLagP95MaxMs": 106.43,
+    "eventLoopLagP95AvgMs": 72.09,
+    "eventLoopLagPeakMs": 718.799,
+    "nodeRssStartMb": 129.73,
+    "nodeRssEndMb": 159.08,
+    "nodeRssMaxMb": 159.33,
+    "pgConnectionsMax": 11,
+    "redisCacheHitAvgPct": 62.71,
+    "topPgQueriesCount": 10
+  },
+  "socketMetrics": {
+    "targetClients": 1000,
+    "created": 1000,
+    "peakConnected": 1000,
+    "connectedAtEnd": 1000,
+    "initialConnections": 1000,
+    "initialConnectionRate": 1,
+    "reconnects": 1000,
+    "clientsReconnected": 1000,
+    "disconnects": 1000,
+    "connectionErrors": 2020,
+    "receivedUpdates": 266861,
+    "duplicateUpdates": 0,
+    "outOfOrderUpdates": 0,
+    "distinctBidEvents": 282
+  },
+  "socketConnectionLatencyMs": {
+    "p50": 7,
+    "p95": 21,
+    "p99": 70
+  },
+  "socketReconnectLatencyMs": {
+    "p50": 9450,
+    "p95": 13799,
+    "p99": 14207
+  },
+  "realtimeAnalysis": null,
+  "restartInfo": {
+    "triggeredAtSec": 20,
+    "restartCommandMs": 4419
+  },
+  "invariants": {
+    "checkedAt": "2026-12-01T07:28:00.488Z",
+    "auctionId": "1fe6a222-2498-4433-b2d0-758fea3256c3",
+    "bidCount": 458,
+    "baselineBids": 170,
+    "newBidsDuringRun": 288,
+    "bidAcceptedExpected": 288,
+    "dbAuction": {
+      "version": 459,
+      "currentPrice": 5570000
+    },
+    "cache": {
+      "key": "cache:auction:1fe6a222-2498-4433-b2d0-758fea3256c3",
+      "present": true,
+      "version": 459
+    },
+    "invariants": {
+      "I1_more_than_one_valid_bid": 0,
+      "I2_price_or_leader_mismatch": 0,
+      "I3_bid_count_mismatch": 0,
+      "I4_bid_outbox_mismatch": 0,
+      "I5_outbox_pending": 0,
+      "I5_cache_version_mismatch": 0
+    },
+    "totalViolations": 0,
+    "passed": true
+  },
+  "files": {
+    "k6SummaryPath": "E:\\bidding-system\\eval\\results\\raw\\S6-run2-k6.json",
+    "metricsJsonl": "E:\\bidding-system\\eval\\results\\raw\\S6-run2-metrics-20261201-142629.jsonl",
+    "socketSummaryPath": "E:\\bidding-system\\eval\\results\\raw\\S6-run2-socket-2026-12-01T07-26-29-222Z.json",
+    "socketEventsPath": "E:\\bidding-system\\eval\\results\\raw\\S6-run2-socket-2026-12-01T07-26-29-222Z-events.jsonl",
+    "invariantsPath": "E:\\bidding-system\\eval\\results\\raw\\S6-run2-invariants.json"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "scenario": "C1",
+  "auctionId": "7f89735d-081b-4340-a131-d789e1f77a2b",
+  "startedAt": "2026-11-29T17:38:44.060Z",
+  "status": "PASS",
+  "requests": [
+    {
+      "index": 1,
+      "method": "POST",
+      "key": "b2de17a5-53fb-480a-ab38-849024f66724",
+      "payload": {
+        "amount": 1020000
+      },
+      "sentAt": "2026-11-29T17:39:38.142Z",
+      "status": 201,
+      "replayed": null,
+      "body": {
+        "status": "success",
+        "message": "Placed bid successfully",
+        "data": {
+          "bidId": "d0f932cf-bc2d-48fa-9660-8d02e01f5a97",
+          "amount": 1020000,
+          "endTime": "2026-11-29T19:08:11.069Z",
+          "createdAt": "2026-11-29T17:39:38.192Z"
+        }
+      },
+      "receivedAt": "2026-11-29T17:39:38.239Z",
+      "responseBlocked": true
+    },
+    {
+      "index": 2,
+      "method": "POST",
+      "key": "b2de17a5-53fb-480a-ab38-849024f66724",
+      "payload": {
+        "amount": 1020000
+      },
+      "sentAt": "2026-11-29T17:39:38.733Z",
+      "status": 201,
+      "replayed": "true",
+      "body": {
+        "status": "success",
+        "message": "Placed bid successfully",
+        "data": {
+          "bidId": "d0f932cf-bc2d-48fa-9660-8d02e01f5a97",
+          "amount": 1020000,
+          "endTime": "2026-11-29T19:08:11.069Z",
+          "createdAt": "2026-11-29T17:39:38.192Z"
+        }
+      },
+      "receivedAt": "2026-11-29T17:39:38.758Z"
+    }
+  ],
+  "checks": {
+    "firstResponseLost": true,
+    "firstUiShowsError": true,
+    "firstBidCommitted": true,
+    "minimumPriceIncreased": true,
+    "sameIdempotencyKey": true,
+    "samePayload": true,
+    "sameBidId": true,
+    "replayedResponse": true,
+    "uiShowsSuccess": true,
+    "noDuplicateBid": true
+  },
+  "amount": 1020000,
+  "bidCountBefore": 2,
+  "firstUiError": "Chưa xác nhận được kết quả. Khi kết nối ổn định, hãy bấm Đặt giá lại với cùng số tiền.",
+  "minNextBidAfterFirst": 1030000,
+  "successMessage": "Đặt giá 1.020.000 ₫ thành công.",
+  "bidCountAfter": 3,
+  "endedAt": "2026-11-29T17:39:39.674Z"
+}

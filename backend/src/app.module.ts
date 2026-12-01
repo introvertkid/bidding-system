@@ -6,6 +6,7 @@ import { LoggerModule } from 'nestjs-pino';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { getCorrelationId } from './common/correlation-id/correlation-id.context';
+import { EvalMetricsController } from './common/metrics/eval-metrics.controller';
 
 // Entities
 import { User } from './modules/users/entities/user.entity';
@@ -95,7 +96,7 @@ import { SeedService } from './database/seed.service';
     OutboxModule,
     CacheModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, EvalMetricsController],
   providers: [AppService, SeedService],
 })
 export class AppModule {}
