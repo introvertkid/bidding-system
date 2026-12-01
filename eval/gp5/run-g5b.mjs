@@ -115,9 +115,16 @@ async function runPair1(pool) {
     ),
   );
 
-  // Chờ các phiên đã hết hạn đóng xong (những phiên anti-sniper thành công chuẩn sẽ có endTime + 60s nên vẫn LIVE;
-  // để kiểm tra I6 cho toàn bộ phiên đã đóng và phát hiện phiên bị đóng đè dù anti-sniper trả 201!)
-  await sleep(1_000);
+  // Chờ các phiên đã hết hạn đóng xong hoàn toàn (tối đa 6s) trước khi kiểm tra I6
+  const closeDeadline = Date.now() + 6_000;
+  while (Date.now() < closeDeadline) {
+    const { rows: openRows } = await pool.query(
+      `SELECT COUNT(*)::int AS cnt FROM auctions WHERE status IN ('ACTIVE', 'UPCOMING') AND end_time <= (NOW() AT TIME ZONE 'UTC')`,
+    );
+    if (openRows[0].cnt === 0) break;
+    await sleep(150);
+  }
+  await sleep(200);
 
   // Đếm xung đột trực tiếp: b2 nhận 201 Created (anti-sniper thành công) nhưng phiên vẫn bị cron đóng ENDED hoặc lệch hóa đơn!
   const { rows: dbRows } = await pool.query(

@@ -1,0 +1,64 @@
+{
+  "clockSkewMs": 18,
+  "perPath": 20,
+  "pathSummary": {
+    "1": {
+      "total": 20,
+      "passed": 20,
+      "sampleActual": null,
+      "runnerUpUnforfeited": 0
+    },
+    "2": {
+      "total": 20,
+      "passed": 20,
+      "sampleActual": null,
+      "runnerUpUnforfeited": 0
+    },
+    "3": {
+      "total": 20,
+      "passed": 20,
+      "sampleActual": null,
+      "runnerUpUnforfeited": 0
+    },
+    "4": {
+      "total": 20,
+      "passed": 20,
+      "sampleActual": null,
+      "runnerUpUnforfeited": 0
+    },
+    "5": {
+      "total": 20,
+      "passed": 20,
+      "sampleActual": null,
+      "runnerUpUnforfeited": 0
+    },
+    "6": {
+      "total": 20,
+      "passed": 20,
+      "sampleActual": null,
+      "runnerUpUnforfeited": 0
+    },
+    "7": {
+      "total": 20,
+      "passed": 20,
+      "sampleActual": null,
+      "runnerUpUnforfeited": 0
+    },
+    "8": {
+      "total": 20,
+      "passed": 20,
+      "sampleActual": null,
+      "runnerUpUnforfeited": 0
+    }
+  },
+  "i6": {
+    "totalViolations": 0,
+    "breakdown": {
+      "I6.1_expired_or_settlement_mismatch": 0,
+      "I6.2_duplicate_pending_or_paid_invoices": 0,
+      "I6.3_duplicate_or_conflicting_pending_offers": 0,
+      "I6.4_paid_invoice_with_forfeited_deposit": 0,
+      "I6.5_loser_or_settled_deposit_still_held": 0
+    }
+  }
+}

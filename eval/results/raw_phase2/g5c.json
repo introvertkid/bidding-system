@@ -1,0 +1,18 @@
+{
+  "mode": "G5c",
+  "iterations": 10,
+  "phantomNotifications": 0,
+  "recoveredCorrectly": 9,
+  "recoveryMedianMs": 8689,
+  "recoveryP95Ms": 31948,
+  "i6": {
+    "totalViolations": 1,
+    "breakdown": {
+      "I6.1_expired_or_settlement_mismatch": 1,
+      "I6.2_duplicate_pending_or_paid_invoices": 0,
+      "I6.3_duplicate_or_conflicting_pending_offers": 0,
+      "I6.4_paid_invoice_with_forfeited_deposit": 0,
+      "I6.5_loser_or_settled_deposit_still_held": 0
+    }
+  }
+}

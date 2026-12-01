@@ -82,7 +82,10 @@ import { SeedService } from './database/seed.service';
           Offer,
           OutboxEvent,
         ],
-        synchronize: true, // WARNING: Only for development. Set to false in production and use migrations!
+        synchronize:
+          configService.get<string>('DB_SYNCHRONIZE') !== undefined
+            ? configService.get<string>('DB_SYNCHRONIZE') === 'true'
+            : configService.get<string>('NODE_ENV') !== 'production',
       }),
       inject: [ConfigService],
     }),

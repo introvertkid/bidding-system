@@ -1,9 +1,15 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { Bid } from '../bids/entities/bid.entity';
 import { AuctionCacheService } from '../cache/auction-cache.service';
 import { Product } from '../products/entities/product.entity';
+import { User, UserRole } from '../users/entities/user.entity';
 import {
   defaultBidIncrement,
   getViewStatus,
@@ -11,6 +17,7 @@ import {
   toAuctionView,
 } from './auction-view';
 import { CreateAuctionDto } from './dto/create-auction.dto';
+import { UpdateAuctionDto } from './dto/update-auction.dto';
 import { Auction, AuctionStatus } from './entities/auction.entity';
 
 @Injectable()
@@ -122,24 +129,57 @@ export class AuctionsService {
     };
   }
 
-  async update(id: string, updateData: Partial<Auction>): Promise<Auction> {
-    const auction = await this.auctionsRepository.findOneBy({ id });
+  async update(id: string, updateData: UpdateAuctionDto, userId: string): Promise<Auction> {
+    const auction = await this.auctionsRepository.findOne({
+      where: { id },
+      relations: { product: true },
+    });
     if (!auction) {
       throw new NotFoundException(`Không tìm thấy phiên đấu giá với ID ${id}`);
     }
+    await this.ensureOwnerOrAdmin(auction.product?.sellerId, userId);
+
+    if (
+      auction.status === AuctionStatus.ENDED ||
+      auction.status === AuctionStatus.FAILED ||
+      auction.status === AuctionStatus.CANCELED
+    ) {
+      throw new BadRequestException('Không thể chỉnh sửa phiên đấu giá đã kết thúc');
+    }
+
+    const nextStart = updateData.startTime ?? auction.startTime;
+    const nextEnd = updateData.endTime ?? auction.endTime;
+    if (nextEnd <= nextStart) {
+      throw new BadRequestException('Thời gian kết thúc phải sau thời gian bắt đầu');
+    }
+
     const updated = this.auctionsRepository.merge(auction, updateData);
     const saved = await this.auctionsRepository.save(updated);
     await this.auctionCache.invalidate(id);
     return saved;
   }
 
-  async remove(id: string): Promise<void> {
-    const auction = await this.auctionsRepository.findOneBy({ id });
+  async remove(id: string, userId: string): Promise<void> {
+    const auction = await this.auctionsRepository.findOne({
+      where: { id },
+      relations: { product: true },
+    });
     if (!auction) {
       throw new NotFoundException(`Không tìm thấy phiên đấu giá với ID ${id}`);
     }
+    await this.ensureOwnerOrAdmin(auction.product?.sellerId, userId);
     await this.auctionsRepository.remove(auction);
     await this.auctionCache.invalidate(id);
+  }
+
+  private async ensureOwnerOrAdmin(
+    ownerId: string | undefined,
+    userId: string,
+  ): Promise<void> {
+    if (ownerId === userId) return;
+    const actor = await this.dataSource.getRepository(User).findOneBy({ id: userId });
+    if (actor?.role === UserRole.ADMIN) return;
+    throw new ForbiddenException('Bạn không có quyền thao tác trên phiên đấu giá này');
   }
 
   private baseQuery() {

@@ -30,6 +30,7 @@ export type AuctionEndedEvent = {
   auctionId: string;
   status: string; // 'ENDED' | 'FAILED'
   winnerId?: string;
+  winnerName?: string;
   finalPrice?: number;
 };
 

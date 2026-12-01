@@ -94,53 +94,70 @@ async function runG5c(pool) {
 
       socket.emit('join_auction', { auctionId: auction.id });
 
-      // Lắng nghe thông báo invoice_created đầu tiên cho phiên này
-      const firstInvoicePromise = new Promise((resolve, reject) => {
-        const timer = setTimeout(
-          () => reject(new Error(`Timeout waiting for invoice_created on iteration ${i}`)),
-          15_000,
-        );
-        const handler = (evt) => {
+      // Lắng nghe mọi thông báo invoice_created cho phiên này (dùng để bắt phantom notification nếu có)
+      const receivedInvoices = [];
+      const invoiceHandler = (evt) => {
+        if (evt?.auctionId === auction.id) {
+          receivedInvoices.push(evt);
+        }
+      };
+      socket.on('invoice_created', invoiceHandler);
+
+      let crashDetectedAt = null;
+      const crashOrEmitPromise = new Promise((resolve) => {
+        const timer = setTimeout(() => resolve('timeout'), 15_000);
+        const onDisconnect = () => {
+          if (!crashDetectedAt) crashDetectedAt = performance.now();
+          clearTimeout(timer);
+          socket.off('invoice_created', onInvoice);
+          resolve('disconnected');
+        };
+        const onInvoice = (evt) => {
           if (evt?.auctionId === auction.id) {
+            if (!crashDetectedAt) crashDetectedAt = performance.now();
             clearTimeout(timer);
-            socket.off('invoice_created', handler);
-            resolve(evt);
+            socket.off('disconnect', onDisconnect);
+            socket.off('invoice_created', onInvoice);
+            resolve('invoice');
           }
         };
-        socket.on('invoice_created', handler);
+        socket.once('disconnect', onDisconnect);
+        socket.on('invoice_created', onInvoice);
       });
 
-      // Đẩy end_time về quá khứ để kích hoạt closeExpiredAuctions -> emit -> process.exit(1) trước commit
-      await pool.query(
-        `UPDATE auctions SET end_time = (NOW() AT TIME ZONE 'UTC') - INTERVAL '2 seconds' WHERE id = $1`,
-        [auction.id],
-      );
-
-      const firstEvt = await firstInvoicePromise;
-      const crashDetectedAt = performance.now();
-
-      // Đợi 100ms để process.exit(1) hoàn tất cắt kết nối DB (transaction rollback), trước khi container mới kịp boot xong
-      await sleep(100);
-
-      const [{ rows: invCheck }, { rows: aucCheck }] = await Promise.all([
-        pool.query('SELECT COUNT(*)::int AS cnt FROM invoices WHERE id = $1', [
-          firstEvt.invoiceId,
-        ]),
-        pool.query('SELECT status FROM auctions WHERE id = $1', [auction.id]),
-      ]);
-
-      if (invCheck[0].cnt === 0 || aucCheck[0]?.status !== 'ENDED') {
-        phantomNotifications++;
-      }
-
-      // Kích hoạt docker start sau 1.5s nếu container chưa tự khởi động lại (tránh Docker exponential backoff)
-      const startTimer = setTimeout(() => {
+      // Nếu backend crash trước khi phát socket (hành vi Phase 2 đúng), chủ động kick docker start để tránh Docker exponential backoff
+      const kickRestartTimer = setTimeout(() => {
         try {
           execSync('docker start bidding_eval_mt-backend-1', { stdio: 'ignore' });
         } catch {
           // ignore
         }
-      }, 1_500);
+      }, 1_800);
+
+      // Đẩy end_time về quá khứ để kích hoạt closeExpiredAuctions -> process.exit(1) trước commit
+      await pool.query(
+        `UPDATE auctions SET end_time = (NOW() AT TIME ZONE 'UTC') - INTERVAL '2 seconds' WHERE id = $1`,
+        [auction.id],
+      );
+
+      await crashOrEmitPromise;
+
+      // Đợi 100ms để process.exit(1) hoàn tất cắt kết nối DB (transaction rollback), trước khi container mới kịp boot xong
+      await sleep(100);
+
+      // Kiểm tra mọi thông báo đã nhận: nếu nhận được invoice_created mà DB chưa commit -> phantom notification!
+      if (receivedInvoices.length > 0) {
+        const [{ rows: invCheck }, { rows: aucCheck }] = await Promise.all([
+          pool.query('SELECT COUNT(*)::int AS cnt FROM invoices WHERE id = $1', [
+            receivedInvoices[0].invoiceId,
+          ]),
+          pool.query('SELECT status FROM auctions WHERE id = $1', [auction.id]),
+        ]);
+
+        if (invCheck[0].cnt === 0 || aucCheck[0]?.status !== 'ENDED') {
+          phantomNotifications++;
+        }
+      }
 
       // Chờ container tự khởi động lại (restart: always) và cron quét bù commit thành công
       const recDeadline = Date.now() + 45_000;
@@ -153,13 +170,16 @@ async function runG5c(pool) {
         );
         if (rows[0]?.status === 'ENDED' && rows[0]?.inv_cnt === 1) {
           recovered = true;
-          clearTimeout(startTimer);
-          recoveryTimesMs.push(Math.round(performance.now() - crashDetectedAt));
+          clearTimeout(kickRestartTimer);
+          recoveryTimesMs.push(
+            Math.round(performance.now() - (crashDetectedAt ?? performance.now())),
+          );
           break;
         }
         await sleep(250);
       }
-      clearTimeout(startTimer);
+      clearTimeout(kickRestartTimer);
+      socket.off('invoice_created', invoiceHandler);
       if (recovered) recoveredCorrectly++;
     }
 

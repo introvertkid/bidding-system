@@ -83,6 +83,9 @@ services:
       OFFER_TTL_MS: ${OFFER_TTL_MS:-5000}
       SETTLEMENT_POLL_MS: ${SETTLEMENT_POLL_MS:-1000}
       EVAL_METRICS_ENABLED: "${EVAL_METRICS_ENABLED:-true}"
+      JWT_SECRET: "${JWT_SECRET:-eval-only-jwt-secret-min-32-chars-123456}"
+      DB_SYNCHRONIZE: "${DB_SYNCHRONIZE:-true}"
+      RATE_LIMIT_ENABLED: "${RATE_LIMIT_ENABLED:-false}"
 
     ports:
       - "127.0.0.1:13300:3000"

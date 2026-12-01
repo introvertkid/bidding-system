@@ -147,28 +147,41 @@ describe('SettlementsService', () => {
     });
   });
 
+  const createMixedQb = (lockedResult: unknown, updateAffected = 0) => {
+    const qb: any = {
+      setLock: jest.fn().mockReturnThis(),
+      setOnLocked: jest.fn().mockReturnThis(),
+      where: jest.fn().mockReturnThis(),
+      andWhere: jest.fn().mockReturnThis(),
+      getOne: jest.fn().mockResolvedValue(lockedResult),
+      update: jest.fn().mockReturnThis(),
+      set: jest.fn().mockReturnThis(),
+      execute: jest.fn().mockResolvedValue({ affected: updateAffected }),
+    };
+    return qb;
+  };
+
   describe('settleExpiredAuction', () => {
-    it('successfully ends auction with winner, generates Invoice and Settlement, refunds non-winners, and emits events', async () => {
+    it('successfully ends auction with winner, generates Invoice and Settlement, refunds non-winners, and emits events post-commit without winnerId', async () => {
       const mockAuction = {
         id: 'auc-1',
         highestBidderId: 'winner-1',
         currentPrice: 5_000_000,
         status: AuctionStatus.ACTIVE,
+        endTime: new Date(Date.now() - 1000),
+        version: 2,
       } as Auction;
 
-      const mockQb = {
-        update: jest.fn().mockReturnThis(),
-        set: jest.fn().mockReturnThis(),
-        where: jest.fn().mockReturnThis(),
-        andWhere: jest.fn().mockReturnThis(),
-        execute: jest.fn().mockResolvedValue({ affected: 2 }),
-      };
+      const mockQb = createMixedQb(mockAuction, 2);
 
       const mockManager = {
         update: jest.fn().mockResolvedValue({ affected: 1 }),
         findOne: jest.fn().mockImplementation((entityClass) => {
           if (entityClass === Bid) {
             return Promise.resolve({ id: 'bid-win', amount: 5_000_000 });
+          }
+          if (entityClass === User) {
+            return Promise.resolve({ id: 'winner-1', fullName: 'Nguyen Van A' });
           }
           if (entityClass === Invoice) return Promise.resolve(null);
           if (entityClass === Settlement) return Promise.resolve(null);
@@ -178,7 +191,7 @@ describe('SettlementsService', () => {
         save: jest
           .fn()
           .mockImplementation((entityClass, data) =>
-            Promise.resolve({ id: 'saved-id', ...data }),
+            Promise.resolve({ id: 'saved-id', dueDate: new Date(), ...data }),
           ),
         createQueryBuilder: jest.fn().mockReturnValue(mockQb),
       };
@@ -190,7 +203,7 @@ describe('SettlementsService', () => {
       expect(mockManager.update).toHaveBeenCalledWith(
         Auction,
         { id: 'auc-1' },
-        { status: AuctionStatus.ENDED },
+        { status: AuctionStatus.ENDED, version: 3 },
       );
       expect(mockManager.create).toHaveBeenCalledWith(
         Invoice,
@@ -213,10 +226,36 @@ describe('SettlementsService', () => {
       expect(auctionGateway.emitAuctionEnded).toHaveBeenCalledWith('auc-1', {
         auctionId: 'auc-1',
         status: 'ENDED',
-        winnerId: 'winner-1',
+        winnerName: 'Nguyen V** A',
         finalPrice: 5_000_000,
       });
       expect(auctionGateway.emitInvoiceCreated).toHaveBeenCalled();
+    });
+
+    it('skips settlement if locked freshAuction was extended by anti-sniper bid (G5b pair 1)', async () => {
+      const staleAuction = {
+        id: 'auc-sniped',
+        highestBidderId: 'winner-1',
+        currentPrice: 5_000_000,
+        status: AuctionStatus.ACTIVE,
+        endTime: new Date(Date.now() - 1000),
+      } as Auction;
+
+      const extendedFreshAuction = {
+        ...staleAuction,
+        endTime: new Date(Date.now() + 60_000),
+      } as Auction;
+
+      const mockManager = {
+        update: jest.fn(),
+        createQueryBuilder: jest.fn().mockReturnValue(createMixedQb(extendedFreshAuction)),
+      };
+      dataSource.transaction.mockImplementation(async (cb) => cb(mockManager));
+
+      await service.settleExpiredAuction(staleAuction);
+
+      expect(mockManager.update).not.toHaveBeenCalled();
+      expect(auctionGateway.emitAuctionEnded).not.toHaveBeenCalled();
     });
 
     it('updates existing settlement if already present in database', async () => {
@@ -225,6 +264,8 @@ describe('SettlementsService', () => {
         highestBidderId: 'winner-1',
         currentPrice: 5_000_000,
         status: AuctionStatus.ACTIVE,
+        endTime: new Date(Date.now() - 1000),
+        version: 1,
       } as Auction;
 
       const existingSettlement = {
@@ -242,18 +283,13 @@ describe('SettlementsService', () => {
         status: InvoiceStatus.PENDING,
       };
 
-      const mockQb = {
-        update: jest.fn().mockReturnThis(),
-        set: jest.fn().mockReturnThis(),
-        where: jest.fn().mockReturnThis(),
-        andWhere: jest.fn().mockReturnThis(),
-        execute: jest.fn().mockResolvedValue({ affected: 0 }),
-      };
+      const mockQb = createMixedQb(mockAuction, 0);
 
       const mockManager = {
         update: jest.fn().mockResolvedValue({ affected: 1 }),
         findOne: jest.fn().mockImplementation((entityClass) => {
           if (entityClass === Bid) return Promise.resolve(null);
+          if (entityClass === User) return Promise.resolve(null);
           if (entityClass === Invoice) return Promise.resolve(existingInvoice);
           if (entityClass === Settlement)
             return Promise.resolve(existingSettlement);
@@ -278,21 +314,17 @@ describe('SettlementsService', () => {
       );
     });
 
-    it('marks auction FAILED and creates FAILED settlement if there were no bids', async () => {
+    it('marks UPCOMING/ACTIVE auction FAILED and creates FAILED settlement if there were no bids (G5a paths 7 & 8)', async () => {
       const mockAuction = {
         id: 'auc-no-bids',
         highestBidderId: null,
         currentPrice: 1_000_000,
-        status: AuctionStatus.ACTIVE,
+        status: AuctionStatus.UPCOMING,
+        endTime: new Date(Date.now() - 1000),
+        version: 1,
       } as unknown as Auction;
 
-      const mockQb = {
-        update: jest.fn().mockReturnThis(),
-        set: jest.fn().mockReturnThis(),
-        where: jest.fn().mockReturnThis(),
-        andWhere: jest.fn().mockReturnThis(),
-        execute: jest.fn().mockResolvedValue({ affected: 0 }),
-      };
+      const mockQb = createMixedQb(mockAuction, 1);
 
       const mockManager = {
         update: jest.fn().mockResolvedValue({ affected: 1 }),
@@ -313,7 +345,7 @@ describe('SettlementsService', () => {
       expect(mockManager.update).toHaveBeenCalledWith(
         Auction,
         { id: 'auc-no-bids' },
-        { status: AuctionStatus.FAILED },
+        { status: AuctionStatus.FAILED, version: 2 },
       );
       expect(mockManager.create).toHaveBeenCalledWith(
         Settlement,
@@ -337,6 +369,8 @@ describe('SettlementsService', () => {
         id: 'auc-no-bids',
         highestBidderId: null,
         status: AuctionStatus.ACTIVE,
+        endTime: new Date(Date.now() - 1000),
+        version: 1,
       } as unknown as Auction;
 
       const existingSettlement = {
@@ -345,13 +379,7 @@ describe('SettlementsService', () => {
         status: SettlementStatus.INVOICE_PENDING,
       };
 
-      const mockQb = {
-        update: jest.fn().mockReturnThis(),
-        set: jest.fn().mockReturnThis(),
-        where: jest.fn().mockReturnThis(),
-        andWhere: jest.fn().mockReturnThis(),
-        execute: jest.fn().mockResolvedValue({ affected: 0 }),
-      };
+      const mockQb = createMixedQb(mockAuction, 0);
 
       const mockManager = {
         update: jest.fn().mockResolvedValue({ affected: 1 }),
@@ -431,6 +459,7 @@ describe('SettlementsService', () => {
       };
 
       const mockManager = {
+        createQueryBuilder: jest.fn().mockReturnValue(createMixedQb(mockInvoice)),
         save: jest
           .fn()
           .mockImplementation((entityClass, d) =>
@@ -516,6 +545,7 @@ describe('SettlementsService', () => {
       };
 
       const mockManager = {
+        createQueryBuilder: jest.fn().mockReturnValue(createMixedQb(mockInvoice)),
         save: jest
           .fn()
           .mockImplementation((entityClass, d) => Promise.resolve(d)),
@@ -574,12 +604,14 @@ describe('SettlementsService', () => {
         auctionId: 'auc-1',
         bidderId: 'runner-up-1',
         status: OfferStatus.PENDING,
+        expiresAt: new Date(Date.now() - 1000),
         auction: { product: { title: 'Camera' } },
       } as Offer;
 
       offersRepo.find!.mockResolvedValue([mockExpiredOffer]);
 
       const mockManager = {
+        createQueryBuilder: jest.fn().mockReturnValue(createMixedQb(mockExpiredOffer)),
         save: jest.fn().mockResolvedValue(mockExpiredOffer),
         findOne: jest
           .fn()
@@ -708,8 +740,34 @@ describe('SettlementsService', () => {
   });
 
   describe('acceptOffer', () => {
+    const setupAcceptTx = (mockOffer: unknown, existingDeposit: unknown = null) => {
+      const mockManager = {
+        findOne: jest.fn().mockImplementation((entityClass) => {
+          if (entityClass === Offer) return Promise.resolve(mockOffer);
+          if (entityClass === Deposit) return Promise.resolve(existingDeposit);
+          if (entityClass === Auction) {
+            return Promise.resolve({ id: 'auc-1', startingPrice: 1_000_000 });
+          }
+          if (entityClass === Settlement) {
+            return Promise.resolve({ id: 'set-1', auctionId: 'auc-1' });
+          }
+          return Promise.resolve(null);
+        }),
+        find: jest.fn().mockResolvedValue([]),
+        save: jest
+          .fn()
+          .mockImplementation((_entityClass, d) =>
+            Promise.resolve({ id: 'inv-new', dueDate: new Date(), ...d }),
+          ),
+        update: jest.fn().mockResolvedValue({ affected: 1 }),
+        create: jest.fn().mockImplementation((_entityClass, d) => d),
+      };
+      dataSource.transaction.mockImplementation(async (cb) => cb(mockManager));
+      return mockManager;
+    };
+
     it('throws NotFoundException if offer does not exist', async () => {
-      offersRepo.findOne!.mockResolvedValue(null);
+      setupAcceptTx(null);
 
       await expect(service.acceptOffer('off-1', 'user-1')).rejects.toThrow(
         NotFoundException,
@@ -717,7 +775,7 @@ describe('SettlementsService', () => {
     });
 
     it('throws ForbiddenException if user is not recipient', async () => {
-      offersRepo.findOne!.mockResolvedValue({
+      setupAcceptTx({
         id: 'off-1',
         bidderId: 'user-2',
       });
@@ -727,11 +785,11 @@ describe('SettlementsService', () => {
       );
     });
 
-    it('throws BadRequestException if offer is not PENDING', async () => {
-      offersRepo.findOne!.mockResolvedValue({
+    it('throws BadRequestException if locked offer is already ACCEPTED or DECLINED (G5b pair 3)', async () => {
+      setupAcceptTx({
         id: 'off-1',
         bidderId: 'user-1',
-        status: OfferStatus.DECLINED,
+        status: OfferStatus.ACCEPTED,
       });
 
       await expect(service.acceptOffer('off-1', 'user-1')).rejects.toThrow(
@@ -739,7 +797,7 @@ describe('SettlementsService', () => {
       );
     });
 
-    it('throws BadRequestException and triggers next runner-up if offer already expired at time of accept', async () => {
+    it('throws BadRequestException and commits EXPIRED + next runner-up if offer already expired at time of accept', async () => {
       const mockExpiredOffer = {
         id: 'off-1',
         auctionId: 'auc-1',
@@ -747,19 +805,7 @@ describe('SettlementsService', () => {
         status: OfferStatus.PENDING,
         expiresAt: new Date(Date.now() - 10_000), // in the past
       };
-      offersRepo.findOne!.mockResolvedValue(mockExpiredOffer);
-
-      const mockManager = {
-        save: jest.fn().mockResolvedValue(mockExpiredOffer),
-        findOne: jest
-          .fn()
-          .mockResolvedValue({ id: 'set-1', auctionId: 'auc-1' }),
-        find: jest.fn().mockResolvedValue([]),
-        create: jest.fn().mockImplementation((entityClass, d) => d),
-        update: jest.fn().mockResolvedValue({ affected: 1 }),
-      };
-
-      dataSource.transaction.mockImplementation(async (cb) => cb(mockManager));
+      setupAcceptTx(mockExpiredOffer);
 
       await expect(service.acceptOffer('off-1', 'user-1')).rejects.toThrow(
         BadRequestException,
@@ -767,7 +813,7 @@ describe('SettlementsService', () => {
       expect(mockExpiredOffer.status).toBe(OfferStatus.EXPIRED);
     });
 
-    it('successfully accepts offer: marks ACCEPTED, updates auction, creates new invoice, and emits realtime', async () => {
+    it('successfully accepts offer: marks ACCEPTED, re-holds runner-up deposit (G5a path 6), creates invoice, and emits realtime post-commit', async () => {
       const mockOffer = {
         id: 'off-1',
         auctionId: 'auc-1',
@@ -777,23 +823,21 @@ describe('SettlementsService', () => {
         status: OfferStatus.PENDING,
         expiresAt: new Date(Date.now() + 10_000_000),
       };
-
-      offersRepo.findOne!.mockResolvedValue(mockOffer);
-
-      const mockManager = {
-        save: jest
-          .fn()
-          .mockImplementation((entityClass, d) =>
-            Promise.resolve({ id: 'inv-new', ...d }),
-          ),
-        update: jest.fn().mockResolvedValue({ affected: 1 }),
-        create: jest.fn().mockImplementation((entityClass, d) => d),
+      const refundedDeposit = {
+        id: 'dep-runner',
+        auctionId: 'auc-1',
+        userId: 'user-1',
+        status: DepositStatus.REFUNDED,
       };
-
-      dataSource.transaction.mockImplementation(async (cb) => cb(mockManager));
+      const mockManager = setupAcceptTx(mockOffer, refundedDeposit);
 
       const result = await service.acceptOffer('off-1', 'user-1');
       expect(result.offer.status).toBe(OfferStatus.ACCEPTED);
+      expect(refundedDeposit.status).toBe(DepositStatus.HELD);
+      expect(mockManager.findOne).toHaveBeenCalledWith(Offer, {
+        where: { id: 'off-1' },
+        lock: { mode: 'pessimistic_write' },
+      });
       expect(mockManager.update).toHaveBeenCalledWith(
         Auction,
         { id: 'auc-1' },
@@ -813,15 +857,35 @@ describe('SettlementsService', () => {
   });
 
   describe('declineOffer', () => {
+    const setupDeclineTx = (mockOffer: unknown) => {
+      const mockManager = {
+        findOne: jest.fn().mockImplementation((entityClass) => {
+          if (entityClass === Offer) return Promise.resolve(mockOffer);
+          if (entityClass === Settlement) {
+            return Promise.resolve({ id: 'set-1', auctionId: 'auc-1' });
+          }
+          return Promise.resolve(null);
+        }),
+        save: jest
+          .fn()
+          .mockImplementation((_entityClass, d) => Promise.resolve(d)),
+        find: jest.fn().mockResolvedValue([]),
+        update: jest.fn().mockResolvedValue({ affected: 1 }),
+        create: jest.fn().mockImplementation((_entityClass, d) => d),
+      };
+      dataSource.transaction.mockImplementation(async (cb) => cb(mockManager));
+      return mockManager;
+    };
+
     it('throws NotFoundException if offer does not exist', async () => {
-      offersRepo.findOne!.mockResolvedValue(null);
+      setupDeclineTx(null);
       await expect(service.declineOffer('off-1', 'user-1')).rejects.toThrow(
         NotFoundException,
       );
     });
 
     it('throws ForbiddenException if user is not the recipient', async () => {
-      offersRepo.findOne!.mockResolvedValue({
+      setupDeclineTx({
         id: 'off-1',
         bidderId: 'other-user',
       });
@@ -831,7 +895,7 @@ describe('SettlementsService', () => {
     });
 
     it('throws BadRequestException if offer is not PENDING', async () => {
-      offersRepo.findOne!.mockResolvedValue({
+      setupDeclineTx({
         id: 'off-1',
         bidderId: 'user-1',
         status: OfferStatus.ACCEPTED,
@@ -848,22 +912,7 @@ describe('SettlementsService', () => {
         bidderId: 'user-1',
         status: OfferStatus.PENDING,
       };
-
-      offersRepo.findOne!.mockResolvedValue(mockOffer);
-
-      const mockManager = {
-        save: jest
-          .fn()
-          .mockImplementation((entityClass, d) => Promise.resolve(d)),
-        findOne: jest
-          .fn()
-          .mockResolvedValue({ id: 'set-1', auctionId: 'auc-1' }),
-        find: jest.fn().mockResolvedValue([]),
-        update: jest.fn().mockResolvedValue({ affected: 1 }),
-        create: jest.fn().mockImplementation((entityClass, d) => d),
-      };
-
-      dataSource.transaction.mockImplementation(async (cb) => cb(mockManager));
+      setupDeclineTx(mockOffer);
 
       const result = await service.declineOffer('off-1', 'user-1');
       expect(mockOffer.status).toBe(OfferStatus.DECLINED);
@@ -885,26 +934,24 @@ describe('SettlementsService', () => {
       const now = Date.now();
       jest.spyOn(Date, 'now').mockReturnValue(now);
 
+      const evalAuction = {
+        id: 'auc-eval-due',
+        highestBidderId: 'winner-1',
+        currentPrice: 1_000_000,
+        status: AuctionStatus.ACTIVE,
+        endTime: new Date(now - 1000),
+        version: 1,
+      } as Auction;
       const mockManager = {
         update: jest.fn().mockResolvedValue({ affected: 1 }),
         findOne: jest.fn().mockResolvedValue(null),
         create: jest.fn().mockImplementation((_cls, d) => ({ id: 'inv-eval', ...d })),
         save: jest.fn().mockImplementation((_cls, d) => Promise.resolve(d)),
-        createQueryBuilder: jest.fn().mockReturnValue({
-          update: jest.fn().mockReturnThis(),
-          set: jest.fn().mockReturnThis(),
-          where: jest.fn().mockReturnThis(),
-          andWhere: jest.fn().mockReturnThis(),
-          execute: jest.fn().mockResolvedValue({ affected: 0 }),
-        }),
+        createQueryBuilder: jest.fn().mockReturnValue(createMixedQb(evalAuction, 0)),
       };
       dataSource.transaction.mockImplementation(async (cb) => cb(mockManager));
 
-      await service.settleExpiredAuction({
-        id: 'auc-eval-due',
-        highestBidderId: 'winner-1',
-        currentPrice: 1_000_000,
-      } as Auction);
+      await service.settleExpiredAuction(evalAuction);
 
       expect(mockManager.create).toHaveBeenCalledWith(
         Invoice,
@@ -985,18 +1032,20 @@ describe('SettlementsService', () => {
         });
 
       let committed = false;
+      const crashAuction = {
+        id: 'auc-crash-1',
+        highestBidderId: 'winner-1',
+        currentPrice: 2_000_000,
+        status: AuctionStatus.ACTIVE,
+        endTime: new Date(Date.now() - 1000),
+        version: 1,
+      } as Auction;
       const mockManager = {
         update: jest.fn().mockResolvedValue({ affected: 1 }),
         findOne: jest.fn().mockResolvedValue(null),
         create: jest.fn().mockImplementation((_cls, d) => ({ id: 'inv-crash', ...d })),
         save: jest.fn().mockImplementation((_cls, d) => Promise.resolve(d)),
-        createQueryBuilder: jest.fn().mockReturnValue({
-          update: jest.fn().mockReturnThis(),
-          set: jest.fn().mockReturnThis(),
-          where: jest.fn().mockReturnThis(),
-          andWhere: jest.fn().mockReturnThis(),
-          execute: jest.fn().mockResolvedValue({ affected: 0 }),
-        }),
+        createQueryBuilder: jest.fn().mockReturnValue(createMixedQb(crashAuction, 0)),
       };
       dataSource.transaction.mockImplementation(async (cb) => {
         const res = await cb(mockManager);
@@ -1004,28 +1053,22 @@ describe('SettlementsService', () => {
         return res;
       });
 
-      // Lần 1: đã phát socket nhưng thoát trước khi commit
+      // Lần 1: thoát trước khi commit -> KHÔNG được phát socket event (0 phantom notifications G5c)
       await expect(
-        service.settleExpiredAuction({
-          id: 'auc-crash-1',
-          highestBidderId: 'winner-1',
-          currentPrice: 2_000_000,
-        } as Auction),
+        service.settleExpiredAuction(crashAuction),
       ).rejects.toThrow('PROCESS_EXIT_1');
 
-      expect(auctionGateway.emitAuctionEnded).toHaveBeenCalledTimes(1);
-      expect(auctionGateway.emitInvoiceCreated).toHaveBeenCalledTimes(1);
+      expect(auctionGateway.emitAuctionEnded).not.toHaveBeenCalled();
+      expect(auctionGateway.emitInvoiceCreated).not.toHaveBeenCalled();
       expect(committed).toBe(false);
       expect(exitSpy).toHaveBeenCalledWith(1);
 
-      // Lần 2 (mô phỏng sau khi container restart): cùng bước không thoát lại, commit thành công
-      await service.settleExpiredAuction({
-        id: 'auc-crash-1',
-        highestBidderId: 'winner-1',
-        currentPrice: 2_000_000,
-      } as Auction);
+      // Lần 2 (mô phỏng sau khi container restart): commit thành công rồi mới phát 1 lần
+      await service.settleExpiredAuction(crashAuction);
 
       expect(committed).toBe(true);
+      expect(auctionGateway.emitAuctionEnded).toHaveBeenCalledTimes(1);
+      expect(auctionGateway.emitInvoiceCreated).toHaveBeenCalledTimes(1);
       if (fs.existsSync(seenFile)) fs.unlinkSync(seenFile);
     });
   });
