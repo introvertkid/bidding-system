@@ -1,0 +1,144 @@
+{
+  "optimistic": [
+    {
+      "flags": {
+        "BID_LOCK_MODE": "optimistic"
+      },
+      "bid": {
+        "total": 1200,
+        "codes": {
+          "201": 1170,
+          "400": 29,
+          "409": 1
+        },
+        "rate409": 0.0008333333333333334,
+        "rate400": 0.024166666666666666,
+        "serverFailRate": 0,
+        "p50": 14.404200000004494,
+        "p95": 32.11779999999271,
+        "p99": 55.036899999991874,
+        "p95All": 32.13439999999537
+      },
+      "successPerSec": 19.5,
+      "read": {
+        "total": 12000,
+        "p95": 7.567000000010012,
+        "p99": 14.10570000000007,
+        "failRate": 0
+      },
+      "conns": {
+        "samples": 119,
+        "busyMax": 2,
+        "busyAvg": 0.226890756302521,
+        "waitingLockMax": 0,
+        "waitingLockAvg": 0,
+        "backendConnsMax": 4
+      },
+      "invariants": {
+        "I1_more_than_one_valid_bid": 0,
+        "I2_price_or_leader_mismatch": 0,
+        "I4_bid_outbox_mismatch": 0,
+        "I5_outbox_pending": 0,
+        "bid_count": 1737
+      },
+      "i3": {
+        "db": 1170,
+        "client201": 1170,
+        "match": true
+      }
+    },
+    {
+      "flags": {
+        "BID_LOCK_MODE": "optimistic"
+      },
+      "bid": {
+        "total": 1200,
+        "codes": {
+          "201": 1186,
+          "400": 14
+        },
+        "rate409": 0,
+        "rate400": 0.011666666666666667,
+        "serverFailRate": 0,
+        "p50": 13.347099999984493,
+        "p95": 26.58759999999893,
+        "p99": 44.80189999999129,
+        "p95All": 26.97870000000694
+      },
+      "successPerSec": 19.766666666666666,
+      "read": {
+        "total": 12000,
+        "p95": 6.07149999999092,
+        "p99": 11.189800000021933,
+        "failRate": 0
+      },
+      "conns": {
+        "samples": 119,
+        "busyMax": 2,
+        "busyAvg": 0.18487394957983194,
+        "waitingLockMax": 0,
+        "waitingLockAvg": 0,
+        "backendConnsMax": 3
+      },
+      "invariants": {
+        "I1_more_than_one_valid_bid": 0,
+        "I2_price_or_leader_mismatch": 0,
+        "I4_bid_outbox_mismatch": 0,
+        "I5_outbox_pending": 0,
+        "bid_count": 1771
+      },
+      "i3": {
+        "db": 1186,
+        "client201": 1186,
+        "match": true
+      }
+    },
+    {
+      "flags": {
+        "BID_LOCK_MODE": "optimistic"
+      },
+      "bid": {
+        "total": 1200,
+        "codes": {
+          "201": 1182,
+          "400": 17,
+          "409": 1
+        },
+        "rate409": 0.0008333333333333334,
+        "rate400": 0.014166666666666666,
+        "serverFailRate": 0,
+        "p50": 13.29849999997532,
+        "p95": 23.529699999955483,
+        "p99": 44.52660000004107,
+        "p95All": 24.169499999959953
+      },
+      "successPerSec": 19.7,
+      "read": {
+        "total": 12000,
+        "p95": 6.113200000021607,
+        "p99": 12.035000000032596,
+        "failRate": 0
+      },
+      "conns": {
+        "samples": 119,
+        "busyMax": 2,
+        "busyAvg": 0.15966386554621848,
+        "waitingLockMax": 0,
+        "waitingLockAvg": 0,
+        "backendConnsMax": 3
+      },
+      "invariants": {
+        "I1_more_than_one_valid_bid": 0,
+        "I2_price_or_leader_mismatch": 0,
+        "I4_bid_outbox_mismatch": 0,
+        "I5_outbox_pending": 0,
+        "bid_count": 1757
+      },
+      "i3": {
+        "db": 1182,
+        "client201": 1182,
+        "match": true
+      }
+    }
+  ]
+}

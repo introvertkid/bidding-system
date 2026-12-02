@@ -9,6 +9,9 @@ import { AUCTION_EVENTS_QUEUE, AuctionEventJob } from './outbox.constants';
 const POLL_INTERVAL_MS = 200;
 const BATCH_SIZE = 100;
 const MAX_RETRIES = 5;
+const CLEANUP_INTERVAL_MS = 60_000;
+const CLEANUP_BATCH_SIZE = 5_000;
+const DEFAULT_RETENTION_MS = 60 * 60 * 1000;
 
 /**
  * GP3 – Outbox Relay: quét outbox_events PENDING đẩy sang BullMQ.
@@ -20,6 +23,7 @@ const MAX_RETRIES = 5;
 export class OutboxRelayService {
   private readonly logger = new Logger(OutboxRelayService.name);
   private isRelaying = false;
+  private isCleaning = false;
 
   constructor(
     private readonly dataSource: DataSource,
@@ -58,6 +62,43 @@ export class OutboxRelayService {
       this.logger.error(`Lỗi khi quét outbox: ${error.message}`, error.stack);
     } finally {
       this.isRelaying = false;
+    }
+  }
+
+  /**
+   * Xóa sự kiện đã PUBLISHED quá OUTBOX_RETENTION_MS (mặc định 1 giờ) để bảng không phình mãi
+   * (S4, G3: khoảng 72.000 hàng/giờ ở 20 bid/giây). Giữ lại FAILED để còn xử lý tay.
+   * Xóa theo lô để mỗi lần chỉ giữ khóa ngắn.
+   */
+  @Interval(CLEANUP_INTERVAL_MS)
+  async cleanupPublishedEvents(): Promise<number> {
+    if (this.isCleaning) return 0;
+    this.isCleaning = true;
+    try {
+      const retentionMs =
+        Number(process.env.OUTBOX_RETENTION_MS) || DEFAULT_RETENTION_MS;
+      const cutoff = new Date(Date.now() - retentionMs);
+      let total = 0;
+      for (;;) {
+        const result: unknown = await this.dataSource.query(
+          `DELETE FROM outbox_events WHERE id IN (
+             SELECT id FROM outbox_events
+             WHERE status = $1 AND processed_at < $2
+             LIMIT $3)`,
+          [OutboxStatus.PUBLISHED, cutoff, CLEANUP_BATCH_SIZE],
+        );
+        // pg trả [rows, rowCount] cho câu DELETE qua TypeORM
+        const deleted = Array.isArray(result) ? Number(result[1] ?? 0) : 0;
+        total += deleted;
+        if (deleted < CLEANUP_BATCH_SIZE) break;
+      }
+      if (total) this.logger.log(`Đã dọn ${total} sự kiện outbox cũ`);
+      return total;
+    } catch (err) {
+      this.logger.error(`Lỗi khi dọn outbox: ${String(err)}`);
+      return 0;
+    } finally {
+      this.isCleaning = false;
     }
   }
 

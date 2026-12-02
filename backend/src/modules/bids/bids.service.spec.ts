@@ -1,5 +1,7 @@
 import { ConflictException } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
+import { AuctionCacheService } from '../cache/auction-cache.service';
+import { ReadThroughCacheService } from '../cache/read-through-cache.service';
 import { DataSource, Repository } from 'typeorm';
 import { correlationStore } from '../../common/correlation-id/correlation-id.context';
 import { Auction, AuctionStatus } from '../auctions/entities/auction.entity';
@@ -96,6 +98,62 @@ describe('BidsService.placeBid', () => {
     );
 
     expect(outboxWrites()).toHaveLength(0);
+  });
+
+  it('cập nhật cache chi tiết và xóa cache lịch sử bid ngay sau commit', async () => {
+    const auctionCache = {
+      applyBidPlaced: jest.fn().mockResolvedValue(undefined),
+    };
+    const readCache = { forget: jest.fn().mockResolvedValue(undefined) };
+    let calledInsideTx = false;
+    const dataSource = {
+      transaction: jest.fn(
+        async (work: (m: typeof manager) => Promise<unknown>) => {
+          const result = await work(manager);
+          calledInsideTx =
+            auctionCache.applyBidPlaced.mock.calls.length > 0 ||
+            readCache.forget.mock.calls.length > 0;
+          return result;
+        },
+      ),
+    };
+    service = new BidsService(
+      dataSource as unknown as DataSource,
+      {} as Repository<Bid>,
+      undefined,
+      auctionCache as unknown as AuctionCacheService,
+      readCache as unknown as ReadThroughCacheService,
+    );
+
+    await service.placeBid('a1', 'u2', 110);
+
+    expect(calledInsideTx).toBe(false);
+    expect(auctionCache.applyBidPlaced).toHaveBeenCalledWith(
+      expect.objectContaining({ auctionId: 'a1', version: 5 }),
+    );
+    expect(readCache.forget).toHaveBeenCalledWith('cache:auction:a1:bids');
+  });
+
+  it('thua optimistic lock thì không đụng tới cache', async () => {
+    queryBuilder.execute.mockResolvedValue({ affected: 0 });
+    const auctionCache = { applyBidPlaced: jest.fn() };
+    const dataSource = {
+      transaction: jest.fn((work: (m: typeof manager) => Promise<unknown>) =>
+        work(manager),
+      ),
+    };
+    service = new BidsService(
+      dataSource as unknown as DataSource,
+      {} as Repository<Bid>,
+      undefined,
+      auctionCache as unknown as AuctionCacheService,
+    );
+
+    await expect(service.placeBid('a1', 'u2', 110)).rejects.toThrow(
+      ConflictException,
+    );
+
+    expect(auctionCache.applyBidPlaced).not.toHaveBeenCalled();
   });
 
   describe('cờ đánh giá', () => {

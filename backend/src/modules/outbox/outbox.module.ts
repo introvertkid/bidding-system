@@ -37,7 +37,8 @@ const redisConnection = (configService: ConfigService) => ({
         defaultJobOptions: {
           attempts: 3,
           backoff: { type: 'exponential', delay: 200 },
-          removeOnComplete: { age: 3600 },
+          // Giữ tối đa 1.000 job đã xong trong 10 phút (S4: key Redis tăng theo thời gian)
+          removeOnComplete: { age: 600, count: 1000 },
           removeOnFail: { age: 24 * 3600 },
         },
       }),

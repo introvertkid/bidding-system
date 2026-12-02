@@ -67,7 +67,8 @@ export function composeOutput(args) {
 export async function freshEnv(flags = {}) {
   log('freshEnv', JSON.stringify(flags));
   compose('down -v --remove-orphans');
-  compose('up -d', flags);
+  // --build: luôn đo đúng mã nguồn hiện tại (lớp cache của Docker làm lần build lại rất nhanh)
+  compose('up -d --build', flags);
   await waitHealthy();
   const pool = dbPool();
   await pool.query(`CREATE EXTENSION IF NOT EXISTS pg_stat_statements`);
@@ -314,10 +315,12 @@ export async function cacheVersionMismatch(pool, redis, auctionIds) {
 
 // ---------------------------------------------------------------- ghi kết quả
 
+/** RAW_SUFFIX (ví dụ `_fix`) để lần đo lại không ghi đè số liệu trước khi sửa */
 export function saveRaw(name, data) {
   mkdirSync(RAW_DIR, { recursive: true });
-  writeFileSync(resolve(RAW_DIR, `${name}.json`), JSON.stringify(data, null, 2));
-  log(`đã ghi raw/${name}.json`);
+  const file = `${name}${process.env.RAW_SUFFIX ?? ''}.json`;
+  writeFileSync(resolve(RAW_DIR, file), JSON.stringify(data, null, 2));
+  log(`đã ghi raw/${file}`);
 }
 
 export function readRaw(name) {

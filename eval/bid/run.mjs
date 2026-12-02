@@ -143,6 +143,16 @@ async function k0a() {
   }
 }
 
+/** Đo lại sau khi sửa: chỉ phương án optimistic, cache bật (cấu hình mặc định) */
+async function k0afix() {
+  const out = { optimistic: [] };
+  for (let r = 1; r <= RUNS; r++) {
+    log(`K0a (sau sửa) optimistic lần ${r}/${RUNS}`);
+    out.optimistic.push(await k0aRun({ BID_LOCK_MODE: 'optimistic' }));
+    L.saveRaw('k0a', out);
+  }
+}
+
 // ================================================================ K0b
 
 async function k0bRun(flags, { rounds = 100, retry = false } = {}) {
@@ -879,7 +889,7 @@ async function crashverify() {
   L.saveRaw('crash_verify', await crashSuite({ EVENT_PUBLISH_MODE: 'outbox' }, { trials: 30, retryAfterMs: null }));
 }
 
-const EXPERIMENTS = { crashverify, g1b, g2, k0a, k0b, steady, outage, crash, relay, idle, g4a, g4cd, g4f };
+const EXPERIMENTS = { k0afix, crashverify, g1b, g2, k0a, k0b, steady, outage, crash, relay, idle, g4a, g4cd, g4f };
 const names = process.argv.slice(2);
 if (!names.length || names.some((n) => !EXPERIMENTS[n])) {
   console.error(`Dùng: node eval/bid/run.mjs <${Object.keys(EXPERIMENTS).join('|')}> ...`);

@@ -1,0 +1,279 @@
+{
+    "metrics": {
+        "http_req_duration": {
+            "p(99)": 295.7678817999994,
+            "count": 41717,
+            "avg": 41.97529666888814,
+            "min": 0.446701,
+            "med": 19.375968,
+            "max": 1141.302226,
+            "p(95)": 153.87188019999977
+        },
+        "checks": {
+            "fails": 0,
+            "passes": 41017,
+            "value": 1
+        },
+        "http_req_tls_handshaking": {
+            "p(95)": 0,
+            "p(99)": 0,
+            "count": 41717,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 41717,
+            "value": 0
+        },
+        "bid_success": {
+            "count": 429,
+            "rate": 6.09884448157447
+        },
+        "bid_errors": {
+            "passes": 0,
+            "fails": 700,
+            "value": 0
+        },
+        "system_errors": {
+            "passes": 0,
+            "fails": 41717,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "http_reqs": {
+            "count": 41717,
+            "rate": 593.0664224658325
+        },
+        "http_req_connecting": {
+            "max": 19.340406,
+            "p(95)": 0,
+            "p(99)": 0.2513090399999997,
+            "count": 41717,
+            "avg": 0.011320623103291221,
+            "min": 0,
+            "med": 0
+        },
+        "bid_rejected": {
+            "count": 188,
+            "rate": 2.6726870921585086
+        },
+        "bid_history_latency": {
+            "min": 0.789403,
+            "med": 22.060339,
+            "max": 454.819271,
+            "p(95)": 178.88571009999998,
+            "p(99)": 301.53832532000024,
+            "count": 13383,
+            "avg": 47.78664996622574
+        },
+        "http_req_waiting": {
+            "min": 0.401755,
+            "med": 19.233979,
+            "max": 1141.276767,
+            "p(95)": 153.54881239999986,
+            "p(99)": 295.69915467999954,
+            "count": 41717,
+            "avg": 41.82634838557413
+        },
+        "dropped_iterations": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count==0": false
+            }
+        },
+        "vus": {
+            "value": 1008,
+            "min": 0,
+            "max": 1008
+        },
+        "iteration_duration": {
+            "max": 5050.214186,
+            "p(95)": 5002.068301599999,
+            "p(99)": 5007.12519615,
+            "count": 13198,
+            "avg": 4746.847046193293,
+            "min": 11.88338,
+            "med": 5000.5319875000005
+        },
+        "viewer_read_latency": {
+            "count": 40317,
+            "avg": 39.761437515911574,
+            "min": 0.446701,
+            "med": 18.891704,
+            "max": 454.819271,
+            "p(95)": 147.45098399999983,
+            "p(99)": 276.68983851999997,
+            "thresholds": {
+                "p(95)<100": true
+            }
+        },
+        "bid_business_rejected": {
+            "count": 271,
+            "rate": 3.8526500105050845
+        },
+        "http_req_receiving": {
+            "max": 42.556325,
+            "p(95)": 0.38322419999999985,
+            "p(99)": 1.2213332799999987,
+            "count": 41717,
+            "avg": 0.12223397204976456,
+            "min": 0.008126,
+            "med": 0.042612
+        },
+        "read_errors": {
+            "passes": 0,
+            "fails": 41017,
+            "value": 0
+        },
+        "iterations": {
+            "count": 13198,
+            "rate": 187.6283204378085
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 41.97529666888814,
+            "min": 0.446701,
+            "med": 19.375968,
+            "max": 1141.302226,
+            "p(95)": 153.87188019999977,
+            "p(99)": 295.7678817999994,
+            "count": 41717
+        },
+        "auction_list_latency": {
+            "avg": 33.15470154528561,
+            "min": 0.446701,
+            "med": 16.547727,
+            "max": 432.125278,
+            "p(95)": 116.5742748999999,
+            "p(99)": 244.29779452000048,
+            "count": 13459
+        },
+        "viewer_read_requests": {
+            "count": 40317,
+            "rate": 573.1634334816735
+        },
+        "bid_preparation_failed": {
+            "count": 0,
+            "rate": 0,
+            "thresholds": {
+                "count==0": false
+            }
+        },
+        "read_latency": {
+            "med": 18.828583,
+            "max": 454.819271,
+            "p(95)": 147.16400499999983,
+            "p(99)": 276.48464623999985,
+            "count": 41017,
+            "avg": 39.690299035156286,
+            "min": 0.446701
+        },
+        "data_received": {
+            "count": 923708866,
+            "rate": 13131833.846120073
+        },
+        "bid_conflict": {
+            "count": 83,
+            "rate": 1.1799629183465756
+        },
+        "bid_latency": {
+            "count": 700,
+            "avg": 175.86636515857137,
+            "min": 9.849632,
+            "med": 92.19008600000001,
+            "max": 1141.302226,
+            "p(95)": 599.7064540999999,
+            "p(99)": 816.1580985699999,
+            "thresholds": {
+                "p(95)<300": true
+            }
+        },
+        "http_req_sending": {
+            "avg": 0.026714311263992947,
+            "min": 0.001853,
+            "med": 0.007464,
+            "max": 21.891254,
+            "p(95)": 0.04803399999999997,
+            "p(99)": 0.3289549999999995,
+            "count": 41717
+        },
+        "bid_accepted": {
+            "count": 429,
+            "rate": 6.09884448157447
+        },
+        "bid_attempts": {
+            "rate": 9.951494492079554,
+            "count": 700
+        },
+        "vus_max": {
+            "value": 1020,
+            "min": 904,
+            "max": 1020
+        },
+        "data_sent": {
+            "count": 6228065,
+            "rate": 88540.79220544778
+        },
+        "http_req_blocked": {
+            "avg": 0.02184533377280171,
+            "min": 0.000561,
+            "med": 0.002435,
+            "max": 60.407717,
+            "p(95)": 0.012373999999999854,
+            "p(99)": 0.36977363999999924,
+            "count": 41717
+        },
+        "accepted_bid_latency": {
+            "min": 9.849632,
+            "med": 40.796692,
+            "max": 1121.861273,
+            "p(95)": 408.41675159999994,
+            "p(99)": 739.4091795999992,
+            "count": 429,
+            "avg": 101.47245922377631
+        },
+        "auction_detail_latency": {
+            "count": 13475,
+            "avg": 38.38990810634509,
+            "min": 0.453594,
+            "med": 19.018257,
+            "max": 445.182101,
+            "p(95)": 138.37290479999996,
+            "p(99)": 254.27243454000003
+        }
+    },
+    "root_group": {
+        "groups": {},
+        "checks": {
+            "auction_detail returns 200": {
+                "name": "auction_detail returns 200",
+                "path": "::auction_detail returns 200",
+                "id": "5e097fda26ed460ec1bd0ff8829d2138",
+                "passes": 14175,
+                "fails": 0
+            },
+            "auction_list returns 200": {
+                "name": "auction_list returns 200",
+                "path": "::auction_list returns 200",
+                "id": "3eeb294b589a58f8d7d5789a975532e9",
+                "passes": 13459,
+                "fails": 0
+            },
+            "bid_history returns 200": {
+                "passes": 13383,
+                "fails": 0,
+                "name": "bid_history returns 200",
+                "path": "::bid_history returns 200",
+                "id": "227d308f60f86a179bee040b19526df4"
+            }
+        },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e"
+    }
+}

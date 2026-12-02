@@ -5,6 +5,7 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ModuleRef } from '@nestjs/core';
@@ -18,6 +19,12 @@ import { crashNow, evalFlags } from '../../common/eval/eval-flags';
 import { maskName } from '../../common/utils/mask-name';
 import { getMinNextBid, getViewStatus } from '../auctions/auction-view';
 import { Auction, AuctionStatus } from '../auctions/entities/auction.entity';
+import { AuctionCacheService } from '../cache/auction-cache.service';
+import {
+  BID_HISTORY_TTL_MS,
+  bidHistoryCacheKey,
+  ReadThroughCacheService,
+} from '../cache/read-through-cache.service';
 import { OutboxEvent } from '../outbox/entities/outbox-event.entity';
 import {
   AUCTION_EVENTS_QUEUE,
@@ -39,7 +46,9 @@ export class BidsService {
     private dataSource: DataSource,
     @InjectRepository(Bid)
     private bidsRepository: Repository<Bid>,
-    private moduleRef?: ModuleRef,
+    @Optional() private moduleRef?: ModuleRef,
+    @Optional() private auctionCache?: AuctionCacheService,
+    @Optional() private readCache?: ReadThroughCacheService,
   ) {}
 
   async placeBid(auctionId: string, bidderId: string, amount: number) {
@@ -178,6 +187,12 @@ export class BidsService {
     if (evalFlags.crashAfterBidCommit()) {
       await crashNow('after_bid_commit');
     }
+    // Cập nhật cache ngay sau commit thay vì chờ outbox (~200 ms), để người đọc thấy giá mới ngay.
+    // Không await: lệnh đi trước mọi lượt đọc sau đó trên cùng kết nối Redis nên vẫn đúng thứ tự,
+    // và Redis chậm không làm chậm response. Worker cập nhật lại sau cũng vô hại nhờ so version.
+    void this.auctionCache?.applyBidPlaced(payload);
+    void this.readCache?.forget(bidHistoryCacheKey(auctionId));
+
     if (publishMode === 'direct') {
       await this.publishDirect(bid.id, correlationId, payload);
     }
@@ -213,7 +228,19 @@ export class BidsService {
     }
   }
 
+  // G4e: lịch sử bid cache tối đa 2 giây, bị xóa ngay khi có bid mới commit
   async findByAuction(auctionId: string) {
+    const load = () => this.loadBidHistory(auctionId);
+    return this.readCache
+      ? this.readCache.remember(
+          bidHistoryCacheKey(auctionId),
+          BID_HISTORY_TTL_MS,
+          load,
+        )
+      : load();
+  }
+
+  private async loadBidHistory(auctionId: string) {
     const bids = await this.bidsRepository.find({
       where: { auctionId },
       relations: { bidder: true },

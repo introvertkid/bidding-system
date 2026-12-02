@@ -23,6 +23,7 @@ import {
 } from 'typeorm';
 import { maskName } from '../../common/utils/mask-name';
 import { Auction, AuctionStatus } from '../auctions/entities/auction.entity';
+import { AuctionCacheService } from '../cache/auction-cache.service';
 import { AuctionGateway } from '../bids/auction.gateway';
 import { Bid, BidStatus } from '../bids/entities/bid.entity';
 import { DepositsService } from '../deposits/deposits.service';
@@ -66,7 +67,27 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
     private readonly configService?: ConfigService,
     @Optional()
     private readonly schedulerRegistry?: SchedulerRegistry,
+    @Optional()
+    private readonly auctionCache?: AuctionCacheService,
   ) {}
+
+  /**
+   * G4f: bước Saga nào sửa hàng auctions thì phải xóa cache chi tiết phiên.
+   * Đẩy vào postCommitEmits để chỉ xóa sau commit, tránh lượt đọc chen giữa nạp lại dữ liệu cũ.
+   */
+  private invalidateAuctionCacheAfterCommit(
+    auctionId: string,
+    postCommitEmits?: Array<() => void>,
+  ): void {
+    const invalidate = () => {
+      void this.auctionCache?.invalidate(auctionId);
+    };
+    if (postCommitEmits) {
+      postCommitEmits.push(invalidate);
+    } else {
+      invalidate();
+    }
+  }
 
   onModuleInit(): void {
     const pollMs = this.getSettlementPollMs();
@@ -258,6 +279,10 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
 
       if (hasWinner) {
         // 1. Chuyển trạng thái phiên sang ENDED và tăng version để chặn bid đồng thời qua optimistic lock
+        this.invalidateAuctionCacheAfterCommit(
+          freshAuction.id,
+          postCommitEmits,
+        );
         await manager.update(
           Auction,
           { id: freshAuction.id },
@@ -361,6 +386,10 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
         await this.maybeCrashBeforeCommit(`settle:${freshAuction.id}`);
       } else {
         // Không ai tham gia bid -> FAILED
+        this.invalidateAuctionCacheAfterCommit(
+          freshAuction.id,
+          postCommitEmits,
+        );
         await manager.update(
           Auction,
           { id: freshAuction.id },
@@ -707,6 +736,7 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
         { id: auctionId },
         { status: AuctionStatus.FAILED },
       );
+      this.invalidateAuctionCacheAfterCommit(auctionId, postCommitEmits);
 
       const emitFailed = () => {
         this.auctionGateway.emitAuctionEnded(auctionId, {
@@ -795,6 +825,7 @@ export class SettlementsService implements OnModuleInit, OnModuleDestroy {
           currentPrice: offer.offeredPrice,
         },
       );
+      this.invalidateAuctionCacheAfterCommit(offer.auctionId, postCommitEmits);
 
       // 3. Cập nhật Settlement
       await manager.update(
