@@ -9,6 +9,7 @@ import { DataSource, Repository } from 'typeorm';
 import { Auction, AuctionStatus } from '../auctions/entities/auction.entity';
 import { AuctionGateway } from '../bids/auction.gateway';
 import { Bid } from '../bids/entities/bid.entity';
+import { AuctionCacheService } from '../cache/auction-cache.service';
 import { DepositsService } from '../deposits/deposits.service';
 import { Deposit, DepositStatus } from '../deposits/entities/deposit.entity';
 import { Invoice, InvoiceStatus } from '../invoices/entities/invoice.entity';
@@ -26,6 +27,7 @@ describe('SettlementsService', () => {
   let depositsService: Partial<Record<keyof DepositsService, jest.Mock>>;
   let auctionGateway: Partial<Record<keyof AuctionGateway, jest.Mock>>;
   let dataSource: { transaction: jest.Mock };
+  let auctionCache: { invalidate: jest.Mock };
 
   beforeEach(async () => {
     settlementsRepo = {
@@ -73,6 +75,8 @@ describe('SettlementsService', () => {
       transaction: jest.fn(),
     };
 
+    auctionCache = { invalidate: jest.fn().mockResolvedValue(undefined) };
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         SettlementsService,
@@ -103,6 +107,10 @@ describe('SettlementsService', () => {
         {
           provide: DataSource,
           useValue: dataSource,
+        },
+        {
+          provide: AuctionCacheService,
+          useValue: auctionCache,
         },
       ],
     }).compile();
@@ -853,6 +861,30 @@ describe('SettlementsService', () => {
         }),
       );
       expect(auctionGateway.emitInvoiceCreated).toHaveBeenCalled();
+    });
+
+    it('xóa cache chi tiết phiên sau khi commit, không xóa giữa transaction (G4f)', async () => {
+      const mockOffer = {
+        id: 'off-1',
+        auctionId: 'auc-1',
+        bidderId: 'user-1',
+        bidId: 'bid-1',
+        offeredPrice: 4_000_000,
+        status: OfferStatus.PENDING,
+        expiresAt: new Date(Date.now() + 10_000_000),
+      };
+      const mockManager = setupAcceptTx(mockOffer);
+      let invalidatedInsideTx = false;
+      dataSource.transaction.mockImplementation(async (cb) => {
+        const result = await cb(mockManager);
+        invalidatedInsideTx = auctionCache.invalidate.mock.calls.length > 0;
+        return result;
+      });
+
+      await service.acceptOffer('off-1', 'user-1');
+
+      expect(invalidatedInsideTx).toBe(false);
+      expect(auctionCache.invalidate).toHaveBeenCalledWith('auc-1');
     });
   });
 

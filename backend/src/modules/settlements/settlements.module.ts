@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Auction } from '../auctions/entities/auction.entity';
 import { BidsModule } from '../bids/bids.module';
+import { CacheModule } from '../cache/cache.module';
 import { Bid } from '../bids/entities/bid.entity';
 import { DepositsModule } from '../deposits/deposits.module';
 import { Deposit } from '../deposits/entities/deposit.entity';
@@ -25,6 +26,7 @@ import { SettlementsService } from './settlements.service';
     ]),
     DepositsModule,
     BidsModule,
+    CacheModule,
   ],
   controllers: [SettlementsController],
   providers: [SettlementsService],
