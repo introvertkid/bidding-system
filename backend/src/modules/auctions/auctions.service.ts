@@ -3,11 +3,17 @@ import {
   ForbiddenException,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { Bid } from '../bids/entities/bid.entity';
 import { AuctionCacheService } from '../cache/auction-cache.service';
+import {
+  AUCTION_LIST_CACHE_KEY,
+  AUCTION_LIST_TTL_MS,
+  ReadThroughCacheService,
+} from '../cache/read-through-cache.service';
 import { Product } from '../products/entities/product.entity';
 import { User, UserRole } from '../users/entities/user.entity';
 import {
@@ -15,6 +21,7 @@ import {
   getViewStatus,
   toAuctionSnapshot,
   toAuctionView,
+  type AuctionSnapshot,
 } from './auction-view';
 import { CreateAuctionDto } from './dto/create-auction.dto';
 import { UpdateAuctionDto } from './dto/update-auction.dto';
@@ -27,6 +34,7 @@ export class AuctionsService {
     @InjectRepository(Auction)
     private auctionsRepository: Repository<Auction>,
     private auctionCache: AuctionCacheService,
+    @Optional() private listCache?: ReadThroughCacheService,
   ) {}
 
   // Tạo sản phẩm + phiên đấu giá trong 1 transaction
@@ -61,12 +69,27 @@ export class AuctionsService {
       return auction.id;
     });
 
+    void this.listCache?.forget(AUCTION_LIST_CACHE_KEY);
     return this.findOne(auctionId);
   }
 
+  // G4e: cache dữ liệu thô của cả danh sách trong 1 giây; trạng thái hiển thị vẫn tính lúc đọc
   async findAll() {
-    const auctions = await this.baseQuery().orderBy('auction.startTime', 'ASC').getMany();
-    return this.toViews(auctions);
+    const now = new Date();
+    const load = async () =>
+      this.toSnapshots(
+        await this.baseQuery().orderBy('auction.startTime', 'ASC').getMany(),
+      );
+    const snapshots = this.listCache
+      ? await this.listCache.remember(
+          AUCTION_LIST_CACHE_KEY,
+          AUCTION_LIST_TTL_MS,
+          load,
+        )
+      : await load();
+    return snapshots.map((snapshot) =>
+      toAuctionView(reviveSnapshot(snapshot), now),
+    );
   }
 
   // GP4 Cache-Aside: ưu tiên Redis, miss thì đọc DB rồi nạp lại
@@ -156,6 +179,7 @@ export class AuctionsService {
     const updated = this.auctionsRepository.merge(auction, updateData);
     const saved = await this.auctionsRepository.save(updated);
     await this.auctionCache.invalidate(id);
+    void this.listCache?.forget(AUCTION_LIST_CACHE_KEY);
     return saved;
   }
 
@@ -170,6 +194,7 @@ export class AuctionsService {
     await this.ensureOwnerOrAdmin(auction.product?.sellerId, userId);
     await this.auctionsRepository.remove(auction);
     await this.auctionCache.invalidate(id);
+    void this.listCache?.forget(AUCTION_LIST_CACHE_KEY);
   }
 
   private async ensureOwnerOrAdmin(
@@ -213,4 +238,13 @@ export class AuctionsService {
       toAuctionSnapshot(auction, countById.get(auction.id) ?? 0),
     );
   }
+}
+
+// Bản đọc từ cache là JSON nên ngày tháng thành chuỗi, phải dựng lại Date
+function reviveSnapshot(snapshot: AuctionSnapshot): AuctionSnapshot {
+  return {
+    ...snapshot,
+    startTime: new Date(snapshot.startTime),
+    endTime: new Date(snapshot.endTime),
+  };
 }
