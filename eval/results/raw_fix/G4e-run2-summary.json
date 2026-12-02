@@ -1,0 +1,77 @@
+{
+  "scenario": "G4e",
+  "run": 2,
+  "completedAt": "2026-12-02T02:24:08.808Z",
+  "k6ExitCode": 99,
+  "k6Stats": {
+    "system_errors_rate": 0,
+    "viewer_read_p95": 155.1959847000001,
+    "viewer_read_p99": 259.33728790000026,
+    "auction_detail_p95": 150.04127919999996,
+    "auction_list_p95": 124.88317229999998,
+    "bid_history_p95": 184.96085334999998,
+    "bid_latency_p95": 630.1522452999998,
+    "bid_latency_p99": 905.2919120999994,
+    "accepted_bid_p95": 364.65035759999955,
+    "bid_attempts": 700,
+    "bid_accepted": 473,
+    "bid_business_rejected": 227,
+    "bid_unexpected_rejected": 0,
+    "dropped_iterations": 0,
+    "bid_preparation_failed": 0,
+    "viewer_read_requests": 40428
+  },
+  "resourceSummary": {
+    "sampleCount": 13,
+    "backendCpuAvgPct": 90.45,
+    "backendCpuMaxPct": 104.23,
+    "eventLoopLagP95MaxMs": 105.12,
+    "eventLoopLagP95AvgMs": 48.61,
+    "eventLoopLagPeakMs": 261.358,
+    "nodeRssStartMb": 129.35,
+    "nodeRssEndMb": 162.38,
+    "nodeRssMaxMb": 162.38,
+    "pgConnectionsMax": 11,
+    "redisCacheHitAvgPct": 81.25,
+    "topPgQueriesCount": 10
+  },
+  "socketMetrics": null,
+  "socketConnectionLatencyMs": null,
+  "socketReconnectLatencyMs": null,
+  "realtimeAnalysis": null,
+  "restartInfo": null,
+  "invariants": {
+    "checkedAt": "2026-12-02T02:24:08.791Z",
+    "auctionId": "37da2027-028a-4c5c-88b7-1a5fe9b1d3ef",
+    "bidCount": 648,
+    "baselineBids": 175,
+    "newBidsDuringRun": 473,
+    "bidAcceptedExpected": 473,
+    "dbAuction": {
+      "version": 649,
+      "currentPrice": 7470000
+    },
+    "cache": {
+      "key": "cache:auction:37da2027-028a-4c5c-88b7-1a5fe9b1d3ef",
+      "present": true,
+      "version": 649
+    },
+    "invariants": {
+      "I1_more_than_one_valid_bid": 0,
+      "I2_price_or_leader_mismatch": 0,
+      "I3_bid_count_mismatch": 0,
+      "I4_bid_outbox_mismatch": 0,
+      "I5_outbox_pending": 0,
+      "I5_cache_version_mismatch": 0
+    },
+    "totalViolations": 0,
+    "passed": true
+  },
+  "files": {
+    "k6SummaryPath": "D:\\BinKhongNgu\\Training\\UET_undone_KTPM\\bidding-system\\eval\\results\\raw\\G4e-run2-k6.json",
+    "metricsJsonl": "D:\\BinKhongNgu\\Training\\UET_undone_KTPM\\bidding-system\\eval\\results\\raw\\G4e-run2-metrics-20261202-092250.jsonl",
+    "socketSummaryPath": null,
+    "socketEventsPath": null,
+    "invariantsPath": "D:\\BinKhongNgu\\Training\\UET_undone_KTPM\\bidding-system\\eval\\results\\raw\\G4e-run2-invariants.json"
+  }
+}
