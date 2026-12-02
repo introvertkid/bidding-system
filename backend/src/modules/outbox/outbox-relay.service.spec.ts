@@ -9,6 +9,7 @@ describe('OutboxRelayService', () => {
   let queryBuilder: Record<string, jest.Mock>;
   let manager: { createQueryBuilder: jest.Mock; save: jest.Mock };
   let service: OutboxRelayService;
+  let dataSource: { transaction: jest.Mock; query: jest.Mock };
 
   const pendingEvent = (overrides: Partial<OutboxEvent> = {}) =>
     ({
@@ -39,10 +40,11 @@ describe('OutboxRelayService', () => {
       add: jest.fn().mockResolvedValue({}),
       getBackend: jest.fn(() => ({ client: Promise.resolve(queueClient) })),
     };
-    const dataSource = {
+    dataSource = {
       transaction: jest.fn((work: (m: typeof manager) => Promise<void>) =>
         work(manager),
       ),
+      query: jest.fn(),
     };
     service = new OutboxRelayService(
       dataSource as unknown as DataSource,
@@ -111,5 +113,24 @@ describe('OutboxRelayService', () => {
     await first;
 
     expect(manager.createQueryBuilder).toHaveBeenCalledTimes(1);
+  });
+
+  it('dọn PUBLISHED cũ theo lô cho tới khi hết, không đụng FAILED', async () => {
+    dataSource.query
+      .mockResolvedValueOnce([[], 5000])
+      .mockResolvedValueOnce([[], 3]);
+
+    await expect(service.cleanupPublishedEvents()).resolves.toBe(5003);
+
+    expect(dataSource.query).toHaveBeenCalledTimes(2);
+    const [sql, params] = dataSource.query.mock.calls[0] as [string, unknown[]];
+    expect(sql).toContain('DELETE FROM outbox_events');
+    expect(params[0]).toBe(OutboxStatus.PUBLISHED);
+  });
+
+  it('lỗi khi dọn thì chỉ ghi log', async () => {
+    dataSource.query.mockRejectedValue(new Error('db down'));
+
+    await expect(service.cleanupPublishedEvents()).resolves.toBe(0);
   });
 });
