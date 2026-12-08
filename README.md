@@ -10,14 +10,14 @@
 ### 1. Đấu giá thời gian thực & Chốt phiên tự động (~25s)
 Đăng nhập → đặt cọc (`DepositGuard`) → đặt giá & tranh giá realtime qua `Transactional Outbox` + `BullMQ` + `Redis Cache` + `Socket.IO` (cảnh báo vượt giá, biểu đồ diễn biến giá) → hết giờ tự động chốt phiên (`ENDED`) và phát hành hóa đơn.
 
-<video src="docs/demos/demo-bidding.webm" controls width="100%"></video>
+https://github.com/user-attachments/assets/ca491a4d-85aa-4eaf-8255-0f86a46c1988
 
 [▶ Xem video trực tiếp (demo-bidding.webm)](docs/demos/demo-bidding.webm)
 
 ### 2. Saga Hậu đấu giá — Quá hạn thanh toán & Chuyển Á quân (~29s, 2 màn hình song song)
 Cùng sản phẩm **Máy ảnh Fujifilm X-T30 II**: khung trái (Người thắng — `22.500.000 ₫`) hóa đơn quá hạn → Saga tự hủy hóa đơn & tịch thu cọc; khung phải (Á quân — `22.000.000 ₫`) nhận ngay lời mời mua realtime → bấm **Chấp nhận** → nhận hóa đơn mới → thanh toán hoàn tất (`SETTLED`).
 
-<video src="docs/demos/demo-post-auction-saga.webm" controls width="100%"></video>
+https://github.com/user-attachments/assets/541c261a-5a2b-4c54-ac0b-0944b6e7756c
 
 [▶ Xem video trực tiếp (demo-post-auction-saga.webm)](docs/demos/demo-post-auction-saga.webm)
 

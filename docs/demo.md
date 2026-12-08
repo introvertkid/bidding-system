@@ -13,7 +13,7 @@ Tài liệu này tổng hợp các video demo trực tiếp trên giao diện Ne
 
 ## 1. Video 1 — Đấu giá thời gian thực & Chốt phiên tự động
 
-<video src="./demos/demo-bidding.webm" controls width="100%"></video>
+https://github.com/user-attachments/assets/ca491a4d-85aa-4eaf-8255-0f86a46c1988
 
 > Nếu trình xem Markdown không phát trực tiếp thẻ `<video>`, mở file tại đây: [Mở video demo-bidding.webm](./demos/demo-bidding.webm)
 
@@ -46,7 +46,7 @@ Tài liệu này tổng hợp các video demo trực tiếp trên giao diện Ne
 
 ## 2. Video 2 — Saga Hậu đấu giá: Quá hạn thanh toán & Chuyển Á quân (2 màn hình song song)
 
-<video src="./demos/demo-post-auction-saga.webm" controls width="100%"></video>
+https://github.com/user-attachments/assets/541c261a-5a2b-4c54-ac0b-0944b6e7756c
 
 > Nếu trình xem Markdown không phát trực tiếp thẻ `<video>`, mở file tại đây: [Mở video demo-post-auction-saga.webm](./demos/demo-post-auction-saga.webm)
 
