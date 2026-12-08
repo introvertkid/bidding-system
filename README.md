@@ -5,6 +5,24 @@
 - **Backend:** NestJS, TypeORM
 - **Database & Cache:** PostgreSQL, Redis
 
+## Demo
+
+### 1. Đấu giá thời gian thực & Chốt phiên tự động (~25s)
+Đăng nhập → đặt cọc (`DepositGuard`) → đặt giá & tranh giá realtime qua `Transactional Outbox` + `BullMQ` + `Redis Cache` + `Socket.IO` (cảnh báo vượt giá, biểu đồ diễn biến giá) → hết giờ tự động chốt phiên (`ENDED`) và phát hành hóa đơn.
+
+<video src="docs/demos/demo-bidding.webm" controls width="100%"></video>
+
+[▶ Xem video trực tiếp (demo-bidding.webm)](docs/demos/demo-bidding.webm)
+
+### 2. Saga Hậu đấu giá — Quá hạn thanh toán & Chuyển Á quân (~29s, 2 màn hình song song)
+Cùng sản phẩm **Máy ảnh Fujifilm X-T30 II**: khung trái (Người thắng — `22.500.000 ₫`) hóa đơn quá hạn → Saga tự hủy hóa đơn & tịch thu cọc; khung phải (Á quân — `22.000.000 ₫`) nhận ngay lời mời mua realtime → bấm **Chấp nhận** → nhận hóa đơn mới → thanh toán hoàn tất (`SETTLED`).
+
+<video src="docs/demos/demo-post-auction-saga.webm" controls width="100%"></video>
+
+[▶ Xem video trực tiếp (demo-post-auction-saga.webm)](docs/demos/demo-post-auction-saga.webm)
+
+> Xem kịch bản chi tiết theo từng mốc thời gian và dữ liệu mẫu tại [docs/demo.md](docs/demo.md).
+
 ## Yêu cầu môi trường
 - Node.js (v18 hoặc v20)
 - Docker & Docker Compose
@@ -80,7 +98,7 @@ npm run dev
 > Lưu ý: không chạy song song cách này với `docker compose up` vì trùng port 3000/3001.
 
 ## Cấu trúc thư mục chính
-- `/docs`: Tài liệu phân tích thiết kế, database schema, spec nghiệp vụ.
+- `/docs`: Tài liệu phân tích thiết kế, database schema, spec nghiệp vụ và [kịch bản video demo hệ thống](docs/demo.md).
 - `/frontend`: Source code giao diện web (Next.js).
 - `/backend`: Source code xử lý logic, API (NestJS).
 - `docker-compose.yml`: Chạy toàn bộ hệ thống (Postgres, Redis, Backend, Frontend).
